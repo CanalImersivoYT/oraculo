@@ -109,6 +109,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"pedido_itens": {
+                  Row: {
+                    "custo_unitario_centavos": number,"id": string,"negocio_id": string,"nome_produto": string,"pedido_id": string,"preco_unitario_centavos": number,"produto_id": string | null,"quantidade": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "custo_unitario_centavos": number,"id"?: string,"negocio_id": string,"nome_produto": string,"pedido_id": string,"preco_unitario_centavos": number,"produto_id"?: string | null,"quantidade": number
+                  }
+                  Update: {
+                    "custo_unitario_centavos"?: number,"id"?: string,"negocio_id"?: string,"nome_produto"?: string,"pedido_id"?: string,"preco_unitario_centavos"?: number,"produto_id"?: string | null,"quantidade"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedido_itens_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedido_itens_pedido_id_negocio_id_fkey"
+      columns: ["pedido_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id","negocio_id"]
+    },{
+      foreignKeyName: "pedido_itens_produto_id_fkey"
+      columns: ["produto_id"]
+isOneToOne: false
+      referencedRelation: "produtos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pedidos": {
+                  Row: {
+                    "canal_id": string,"criado_em": string,"custo_centavos": number,"data_hora": string,"desconto_centavos": number,"id": string,"negocio_id": string,"observacao": string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "canal_id": string,"criado_em"?: string,"custo_centavos": number,"data_hora"?: string,"desconto_centavos"?: number,"id"?: string,"negocio_id": string,"observacao"?: string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
+                  }
+                  Update: {
+                    "canal_id"?: string,"criado_em"?: string,"custo_centavos"?: number,"data_hora"?: string,"desconto_centavos"?: number,"id"?: string,"negocio_id"?: string,"observacao"?: string | null,"subtotal_centavos"?: number,"taxa_canal_centavos"?: number,"total_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedidos_canal_id_negocio_id_fkey"
+      columns: ["canal_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "canais"
+      referencedColumns: ["id","negocio_id"]
+    },{
+      foreignKeyName: "pedidos_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"produtos": {
                   Row: {
                     "ativo": boolean,"atualizado_em": string,"categoria": string | null,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"preco_venda_centavos": number
@@ -135,8 +193,19 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "eh_dono":
+            "custo_produto":
+{ Args: { "p_produto_id": string }; Returns: number
+                           },
+"eh_dono":
 { Args: { "n": string }; Returns: boolean
+                           },
+"itens_do_pedido":
+{ Args: { "p_itens": Json,"p_negocio_id": string }; Returns: {
+              "custo": number,"nome": string,"preco": number,"produto_id": string,"quantidade": number
+            }[]
+                           },
+"registrar_pedido":
+{ Args: { "p_canal_id": string,"p_data_local": string,"p_desconto_centavos": number,"p_itens": Json,"p_negocio_id": string,"p_observacao": string }; Returns: string
                            },
 "salvar_produto":
 { Args: { "p_categoria": string,"p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_preco_centavos": number }; Returns: string
