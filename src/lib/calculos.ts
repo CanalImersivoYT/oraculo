@@ -63,3 +63,32 @@ export function lerQuantidade(texto: string): number | null {
   const n = Number(limpo);
   return n > 0 ? n : null;
 }
+
+// ---------- Ficha técnica e preço ----------
+
+export type ItemFicha = { quantidade: number; precoCompraCentavos: number; quantidadeCompra: number };
+export type Canal = { nome: string; taxaPercentual: number; taxaFixaCentavos: number };
+
+/** Custo do produto em centavos (com fração; arredonde só para exibir). */
+export function custoProduto(itens: ItemFicha[]) {
+  return itens.reduce((soma, i) => soma + i.quantidade * custoPorUnidadeBase(i.precoCompraCentavos, i.quantidadeCompra), 0);
+}
+
+/** O que sobra de uma venda num canal: taxa, lucro e margem (% sobre o preço). */
+export function resultadoVenda(precoCentavos: number, custoCentavos: number, canal: Canal) {
+  const taxa = (precoCentavos * canal.taxaPercentual) / 100 + canal.taxaFixaCentavos;
+  const lucro = precoCentavos - custoCentavos - taxa;
+  const margem = precoCentavos > 0 ? (lucro / precoCentavos) * 100 : 0;
+  return { taxa, lucro, margem };
+}
+
+/**
+ * Preço que deixa a margem desejada (% sobre o preço) depois do custo e da taxa do canal.
+ * preço = (custo + taxa fixa) / (1 - taxa% - margem%). Arredonda para cima no centavo.
+ * null quando a margem é impossível (taxa + margem >= 100%).
+ */
+export function precoParaMargem(custoCentavos: number, margemPercentual: number, canal: Canal) {
+  const divisor = 1 - canal.taxaPercentual / 100 - margemPercentual / 100;
+  if (divisor <= 0) return null;
+  return Math.ceil((custoCentavos + canal.taxaFixaCentavos) / divisor - 1e-9);
+}

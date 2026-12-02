@@ -54,6 +54,7 @@ export async function excluirIngrediente(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
-  await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  const { error } = await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  if (error?.code === "23503") redirect(`/ingredientes/${id.data}?erro=em-uso`);
   redirect("/ingredientes");
 }

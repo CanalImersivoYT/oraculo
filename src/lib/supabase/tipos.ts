@@ -1,0 +1,269 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "canais": {
+                  Row: {
+                    "ativo": boolean,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"taxa_fixa_centavos": number,"taxa_percentual": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"negocio_id": string,"nome": string,"taxa_fixa_centavos"?: number,"taxa_percentual"?: number
+                  }
+                  Update: {
+                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nome"?: string,"taxa_fixa_centavos"?: number,"taxa_percentual"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "canais_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ficha_itens": {
+                  Row: {
+                    "id": string,"ingrediente_id": string,"negocio_id": string,"produto_id": string,"quantidade": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"ingrediente_id": string,"negocio_id": string,"produto_id": string,"quantidade": number
+                  }
+                  Update: {
+                    "id"?: string,"ingrediente_id"?: string,"negocio_id"?: string,"produto_id"?: string,"quantidade"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ficha_itens_ingrediente_id_negocio_id_fkey"
+      columns: ["ingrediente_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "ingredientes"
+      referencedColumns: ["id","negocio_id"]
+    },{
+      foreignKeyName: "ficha_itens_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ficha_itens_produto_id_negocio_id_fkey"
+      columns: ["produto_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "produtos"
+      referencedColumns: ["id","negocio_id"]
+    }
+                  ]
+                },"ingredientes": {
+                  Row: {
+                    "atualizado_em": string,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"criado_em"?: string,"id"?: string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_compra_centavos"?: number,"quantidade_compra"?: number,"unidade_base"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ingredientes_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"negocios": {
+                  Row: {
+                    "criado_em": string,"dono_id": string,"fuso": string,"id": string,"nome": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"dono_id": string,"fuso"?: string,"id"?: string,"nome": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"dono_id"?: string,"fuso"?: string,"id"?: string,"nome"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"produtos": {
+                  Row: {
+                    "ativo": boolean,"atualizado_em": string,"categoria": string | null,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"preco_venda_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"id"?: string,"negocio_id": string,"nome": string,"preco_venda_centavos"?: number
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_venda_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "produtos_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "eh_dono":
+{ Args: { "n": string }; Returns: boolean
+                           },
+"salvar_produto":
+{ Args: { "p_categoria": string,"p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_preco_centavos": number }; Returns: string
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   custoPorUnidadeBase,
+  custoProduto,
+  precoParaMargem,
+  resultadoVenda,
   custoReferencia,
   lerQuantidade,
   paraUnidadeBase,
@@ -54,4 +57,44 @@ describe("custo", () => {
     expect(custoPorUnidadeBase(4500, 1000)).toBe(4.5);
     expect(custoReferencia(4500, 1000, "g")).toEqual({ centavos: 4500, unidade: "kg" });
   });
+});
+
+const ifood = { nome: "iFood", taxaPercentual: 27, taxaFixaCentavos: 0 };
+const balcao = { nome: "Balcão", taxaPercentual: 0, taxaFixaCentavos: 0 };
+
+describe("ficha técnica", () => {
+  it("X-burguer: 150 g de carne a R$ 45/kg + 1 pão a R$ 2 + 30 g de queijo a R$ 49/kg = R$ 10,22", () => {
+    const custo = custoProduto([
+      { quantidade: 150, precoCompraCentavos: 4500, quantidadeCompra: 1000 },
+      { quantidade: 1, precoCompraCentavos: 1200, quantidadeCompra: 6 },
+      { quantidade: 30, precoCompraCentavos: 2450, quantidadeCompra: 500 },
+    ]);
+    expect(Math.round(custo)).toBe(1022);
+  });
+  it("ficha vazia custa zero", () => expect(custoProduto([])).toBe(0));
+});
+
+describe("resultado da venda", () => {
+  it("R$ 30 no iFood com custo R$ 10: taxa 8,10, lucro 11,90, margem 39,7%", () => {
+    const r = resultadoVenda(3000, 1000, ifood);
+    expect(r.taxa).toBe(810);
+    expect(r.lucro).toBe(1190);
+    expect(r.margem).toBeCloseTo(39.67, 1);
+  });
+  it("mostra prejuízo quando a taxa come o lucro", () => {
+    expect(resultadoVenda(1200, 1000, ifood).lucro).toBeLessThan(0);
+  });
+  it("considera taxa fixa por pedido", () => {
+    expect(resultadoVenda(2000, 1000, { nome: "Maquininha", taxaPercentual: 0, taxaFixaCentavos: 50 }).lucro).toBe(950);
+  });
+});
+
+describe("preço pela margem", () => {
+  it("custo R$ 10, margem 30% no balcão -> R$ 14,29", () => expect(precoParaMargem(1000, 30, balcao)).toBe(1429));
+  it("custo R$ 10, margem 30% no iFood -> R$ 23,26 e confere a margem", () => {
+    const preco = precoParaMargem(1000, 30, ifood)!;
+    expect(preco).toBe(2326);
+    expect(resultadoVenda(preco, 1000, ifood).margem).toBeGreaterThanOrEqual(30);
+  });
+  it("impossível quando taxa + margem >= 100%", () => expect(precoParaMargem(1000, 73, ifood)).toBeNull());
 });

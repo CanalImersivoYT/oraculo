@@ -1,7 +1,7 @@
 # ORACULO (nome provisório)
 
 ## Status atual
-Fase: 5 (construção) | Fatias 1 e 2 prontas (login, ingredientes). Próximo passo: fatia 3 (produtos com ficha técnica + calculadora de preço) | Última atualização: 02/12/2026
+Fase: 5 (construção) | Fatias 1 a 3 prontas (login, ingredientes, produtos/preço). Próximo passo: fatia 4 (pedidos manuais) | Última atualização: 02/12/2026
 
 ## Cliente ideal (ICP)
 Pequeno negócio de comida preparada (hamburgueria, lanchonete, pizzaria), que vende muito pelo iFood e hoje controla tudo em planilha (ou não controla).
@@ -107,6 +107,9 @@ Contas do painel no período:
 3. Copie `.env.example` para `.env.local` com a URL e a chave publishable que o comando acima mostra
 4. `npm run dev` e abra http://localhost:3000
 
+## Ajustes anotados para depois
+- (nenhum ainda)
+
 ## Métricas de sucesso do lançamento
 A definir na Fase 7.
 
@@ -117,3 +120,4 @@ A definir na Fase 7.
 - 02/12/2026 — Arquitetura aprovada (Fase 4) — Jonas
 - 02/12/2026 — Fatia 1 pronta: cadastro, login, sair, negócio e canais padrão criados no cadastro, RLS testada com 2 contas
 - 02/12/2026 — Fatia 2 pronta: ingredientes (criar, editar, excluir), dono digita como compra (ex.: 2 kg por R$ 89,90) e vê o custo por kg, L ou unidade; nome repetido é bloqueado
+- 02/12/2026 — Fatia 3 pronta: produto com ficha técnica e custo ao vivo; lucro e margem por canal para o preço digitado; preço sugerido por margem desejada (margem = % do preço que sobra após custo e taxa); margem < 10% em amarelo, prejuízo em vermelho; ingrediente usado em produto não pode ser excluído
