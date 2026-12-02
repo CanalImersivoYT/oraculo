@@ -1,0 +1,59 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { lerQuantidade, paraUnidadeBase, reaisParaCentavos } from "@/lib/calculos";
+import { obterNegocio } from "@/lib/negocio";
+
+export type EstadoIngrediente = { erro?: string; ok?: string; valores?: Record<string, string> };
+
+const esquema = z.object({
+  id: z.uuid().optional().or(z.literal("")),
+  nome: z.string().trim().min(1, "Informe o nome do ingrediente.").max(80, "Nome muito longo."),
+  quantidade: z.string(),
+  unidade: z.enum(["kg", "g", "L", "ml", "un"], { message: "Escolha a unidade." }),
+  preco: z.string(),
+});
+
+export async function salvarIngrediente(_: EstadoIngrediente, form: FormData): Promise<EstadoIngrediente> {
+  const valores = Object.fromEntries([...form].filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  const falha = (erro: string) => ({ erro, valores });
+
+  const dados = esquema.safeParse(valores);
+  if (!dados.success) return falha(dados.error.issues[0].message);
+  const quantidade = lerQuantidade(dados.data.quantidade);
+  if (quantidade === null) return falha("Quantidade inválida. Use números, como 1 ou 0,5.");
+  const preco = reaisParaCentavos(dados.data.preco);
+  if (preco === null) return falha("Preço inválido. Use o formato 12,50.");
+
+  const base = paraUnidadeBase(quantidade, dados.data.unidade);
+  const { supabase, negocio } = await obterNegocio();
+  const linha = {
+    nome: dados.data.nome,
+    unidade_base: base.unidadeBase,
+    quantidade_compra: base.quantidade,
+    preco_compra_centavos: preco,
+    atualizado_em: new Date().toISOString(),
+  };
+
+  const { error } = dados.data.id
+    ? await supabase.from("ingredientes").update(linha).eq("id", dados.data.id).eq("negocio_id", negocio.id)
+    : await supabase.from("ingredientes").insert({ ...linha, negocio_id: negocio.id });
+
+  if (error) {
+    if (error.code === "23505") return falha("Já existe um ingrediente com esse nome.");
+    return falha("Não foi possível salvar. Tente de novo.");
+  }
+  if (dados.data.id) redirect("/ingredientes");
+  refresh();
+  return { ok: `${dados.data.nome} salvo.` };
+}
+
+export async function excluirIngrediente(form: FormData) {
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return;
+  const { supabase, negocio } = await obterNegocio();
+  await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  redirect("/ingredientes");
+}
