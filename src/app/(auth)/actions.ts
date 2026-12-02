@@ -67,3 +67,32 @@ export async function sair() {
   await supabase.auth.signOut();
   redirect("/entrar");
 }
+
+const esquemaEmail = z.object({ email: z.email("Informe um e-mail válido.") });
+
+export async function pedirNovaSenha(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const dados = esquemaEmail.safeParse(Object.fromEntries(form));
+  if (!dados.success) return { erro: dados.error.issues[0].message, valores: valoresSemSenha(form) };
+  const supabase = await criarClienteServidor();
+  await supabase.auth.resetPasswordForEmail(dados.data.email, {
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/confirmar?proximo=/nova-senha`,
+  });
+  // Mesma resposta exista ou não a conta, para não revelar quem é cliente.
+  return { aviso: "Se esse e-mail tiver conta, enviamos um link para criar uma nova senha." };
+}
+
+const esquemaNovaSenha = z
+  .object({ senha: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres."), confirmacao: z.string() })
+  .refine((d) => d.senha === d.confirmacao, { message: "As senhas não são iguais." });
+
+export async function definirNovaSenha(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const dados = esquemaNovaSenha.safeParse(Object.fromEntries(form));
+  if (!dados.success) return { erro: dados.error.issues[0].message };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.auth.updateUser({ password: dados.data.senha });
+  if (error) {
+    if (error.code === "same_password") return { erro: "Use uma senha diferente da anterior." };
+    return { erro: "Não foi possível trocar a senha. Peça um novo link." };
+  }
+  redirect("/painel");
+}

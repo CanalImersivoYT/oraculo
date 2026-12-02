@@ -213,7 +213,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "custo_produto":
+            "apagar_dados":
+{ Args: { "p_negocio_id": string }; Returns: undefined
+                           },
+"carregar_exemplo":
+{ Args: { "p_negocio_id": string }; Returns: undefined
+                           },
+"custo_produto":
 { Args: { "p_produto_id": string }; Returns: number
                            },
 "eh_dono":

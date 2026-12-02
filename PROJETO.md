@@ -1,7 +1,7 @@
 # ORACULO (nome provisório)
 
 ## Status atual
-Fase: 5 (construção) | Fatias 1 a 6 prontas: todas as funcionalidades do MVP. Próximo passo: fatia 7 (polimento: tela de canais e taxas, recuperar senha, dados de exemplo) e depois colocar no ar | Última atualização: 02/12/2026
+Fase: 5 (construção) | Fase 5 concluída (fatias 1 a 7). Próximo passo: colocar no ar (precisa de GitHub, Supabase e Vercel do Jonas) | Última atualização: 02/12/2026
 
 ## Cliente ideal (ICP)
 Pequeno negócio de comida preparada (hamburgueria, lanchonete, pizzaria), que vende muito pelo iFood e hoje controla tudo em planilha (ou não controla).
@@ -60,7 +60,8 @@ oraculo/
 │  │  │  ├─ produtos/        # ficha técnica + calculadora de preço
 │  │  │  ├─ pedidos/
 │  │  │  ├─ despesas/
-│  │  │  └─ configuracoes/   # canais e taxas
+│  │  │  ├─ configuracoes/   # Ajustes: nome, canais e taxas, apagar dados
+│  │  │  └─ nova-senha/
 │  │  └─ layout.tsx
 │  ├─ components/ui/         # shadcn
 │  ├─ components/            # componentes do app
@@ -108,8 +109,8 @@ Contas do painel no período:
 4. `npm run dev` e abra http://localhost:3000
 
 ## Ajustes anotados para depois
-- Tela para editar canais e taxas (hoje iFood fica fixo em 27%) — planejado na fatia 7
-- Recuperar senha — planejado na fatia 7
+- Tela de Ajustes: botões Salvar/Esconder de cada canal poderiam ficar na mesma linha
+- Exemplo gera só 30 dias de pedidos
 - Confirmação de e-mail só pode ser testada no Supabase de produção
 
 ## Métricas de sucesso do lançamento
@@ -125,4 +126,5 @@ A definir na Fase 7.
 - 02/12/2026 — Fatia 3 pronta: produto com ficha técnica e custo ao vivo; lucro e margem por canal para o preço digitado; preço sugerido por margem desejada (margem = % do preço que sobra após custo e taxa); margem < 10% em amarelo, prejuízo em vermelho; ingrediente usado em produto não pode ser excluído
 - 02/12/2026 — Fatia 4 pronta: lançamento de pedido por toque (canal, produtos, quantidade, preço do item editável para cobrar diferente no iFood, desconto, outro dia/horário); preço, custo e taxa calculados e gravados no banco; lista do dia com faturamento e lucro bruto; excluir pedido; pedido antigo mantém o nome do produto mesmo se o produto for excluído
 - 02/12/2026 — Fatia 5 pronta: despesas variáveis (com data) e fixas (valor mensal desde um mês de início, com "parar" que mantém até o mês atual); visão por mês com totais. Fixas entram no painel divididas por dia (num dia entra 1/30 do aluguel; no mês, o valor cheio). Mudar valor de uma fixa altera o passado: para reajuste, parar a antiga e criar nova
-- 02/12/2026 — Fatia 6 pronta: painel com filtros dia/semana/mês/ano e navegação para trás; lucro líquido, faturamento, pedidos, ticket médio; conta passo a passo (faturamento − taxas − custo = lucro bruto − despesas = lucro líquido); gráfico de faturamento por dia/mês; ranking com lucro por produto (taxa e desconto divididos proporcionalmente entre os itens); vendas por canal; guia de 3 passos para conta nova. Somas feitas no banco (função painel). No ano em andamento, fixas contam só até o mês atual
+- 02/12/2026 — Fatia 6 pronta: painel com filtros dia/semana/mês/ano e navegação para trás; lucro líquido, faturamento, pedidos, ticket médio; conta passo a passo (faturamento − taxas − custo = lucro bruto − despesas = lucro líquido); gráfico de faturamento por dia/mês; ranking com lucro por produto (taxa e desconto divididos proporcionalmente entre os itens); vendas por canal; guia de 3 passos para conta nova. Somas feitas no banco (função painel). Período em andamento: fixas contam proporcionais até hoje (evita prejuízo falso no começo do mês)
+- 02/12/2026 — Fatia 7 pronta: tela Ajustes (nome do negócio; canais com taxa % e taxa fixa por pedido, criar e esconder; mudar taxa não altera pedidos antigos); recuperar senha por e-mail; botão de dados de exemplo (hamburgueria com 30 dias) e "começar do zero" (digitar APAGAR); menu marca a página atual

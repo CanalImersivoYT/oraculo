@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Card } from "@/components/ui/card";
-import { diaValido, hojeNoFuso, intervaloDoDia } from "@/lib/datas";
+import { diaValido, hojeNoFuso, intervaloDoDia, somarDias } from "@/lib/datas";
 import { despesasNoPeriodo, type Despesa } from "@/lib/despesas";
 import { formatarMoeda } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
 import { agruparDias, calcularPeriodo, type TipoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
+import { BotaoExemplo } from "./botao-exemplo";
 import { GraficoFaturamento } from "./grafico";
 
 export const metadata = { title: "Painel | Oráculo" };
@@ -34,9 +35,10 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
   const tipo: TipoPeriodo = TIPOS.some((t) => t.valor === sp.p) ? (sp.p as TipoPeriodo) : "mes";
   const ref = diaValido(sp.ref) && sp.ref <= hoje ? sp.ref : hoje;
   const periodo = calcularPeriodo(tipo, ref);
-  // No ano em andamento, as fixas contam só até o mês atual (não cobra aluguel de meses futuros).
-  const fimMesAtual = calcularPeriodo("mes", hoje).fim;
-  const fimDespesas = periodo.fim < fimMesAtual ? periodo.fim : fimMesAtual;
+  // Período em andamento: despesas fixas contam só até hoje (proporcional aos dias),
+  // senão no dia 2 do mês o aluguel inteiro já apareceria como prejuízo.
+  const amanha = somarDias(hoje, 1);
+  const fimDespesas = periodo.fim < amanha ? periodo.fim : amanha;
   const emAndamento = periodo.inicio <= hoje && hoje < periodo.fim;
 
   const [painel, desp, temProduto] = await Promise.all([
@@ -94,6 +96,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
             <li><Link href="/produtos/novo" className="text-emerald-800 underline">Monte seus lanches</Link> e veja o custo e o lucro de cada um.</li>
             <li><Link href="/pedidos" className="text-emerald-800 underline">Lance os pedidos</Link> do dia. Este painel mostra o resultado.</li>
           </ol>
+          <BotaoExemplo />
         </Card>
       )}
 
@@ -119,7 +122,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
               ["Taxas dos canais", -d.taxas, ""],
               ["Custo dos produtos", -d.custo, ""],
               ["Lucro bruto", lucroBruto, "font-semibold border-t border-zinc-100 pt-1.5"],
-              [`Despesas fixas${tipo === "dia" || tipo === "semana" ? " (proporcional)" : ""}`, -despesas.fixas, ""],
+              [`Despesas fixas${tipo === "dia" || tipo === "semana" || emAndamento ? " (proporcional)" : ""}`, -despesas.fixas, ""],
               ["Despesas variáveis", -despesas.variaveis, ""],
               ["Lucro líquido", lucroLiquido, "font-bold border-t border-zinc-200 pt-1.5"],
             ].map(([r, v, c]) => (
@@ -131,8 +134,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
               </div>
             ))}
           </dl>
-          {emAndamento && (tipo === "mes" || tipo === "ano") && despesas.fixas > 0 && (
-            <p className="mt-2 text-xs text-zinc-500">Período em andamento: as despesas fixas já contam o mês atual inteiro.</p>
+          {emAndamento && tipo !== "dia" && despesas.fixas > 0 && (
+            <p className="mt-2 text-xs text-zinc-500">Período em andamento: as despesas fixas entram proporcionais aos dias até hoje.</p>
           )}
           {d.descontos > 0 && <p className="mt-2 text-xs text-zinc-500">Você deu {formatarMoeda(d.descontos)} em descontos.</p>}
         </Card>

@@ -18,7 +18,10 @@ export default function PaginaEntrar() {
           { nome: "senha", rotulo: "Senha", tipo: "password", autoComplete: "current-password" },
         ]}
       />
-      <p className="mt-5 text-center text-sm text-zinc-600">
+      <p className="mt-3 text-center text-sm">
+        <Link href="/recuperar-senha" className="text-zinc-600 underline-offset-4 hover:underline">Esqueci minha senha</Link>
+      </p>
+      <p className="mt-3 text-center text-sm text-zinc-600">
         Ainda não tem conta?{" "}
         <Link href="/cadastro" className="font-medium text-emerald-700 underline-offset-4 hover:underline">
           Criar conta
