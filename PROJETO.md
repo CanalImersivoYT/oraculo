@@ -1,0 +1,118 @@
+# ORACULO (nome provisório)
+
+## Status atual
+Fase: 5 (construção) | Fatia 1 pronta (base + login). Próximo passo: fatia 2 (ingredientes) | Última atualização: 02/12/2026
+
+## Cliente ideal (ICP)
+Pequeno negócio de comida preparada (hamburgueria, lanchonete, pizzaria), que vende muito pelo iFood e hoje controla tudo em planilha (ou não controla).
+
+## Dor principal (nas palavras do cliente)
+"Vendo bastante, mas não sei quanto lucro em cada lanche nem quanto sobrou no fim do mês." Nota da dor: 7/10.
+
+## Promessa / transformação
+Saber o lucro real de cada item e do mês, já descontando a taxa do iFood.
+
+## Oferta
+Adiada pelo Jonas (fará quando for escalar publicidade). Rascunho: R$59/mês, fundadores R$39.
+
+## Escopo do MVP (o que entra)
+1. Cadastro e login do dono
+2. Ingredientes com preço de compra e unidade
+3. Ficha técnica: monta o produto e vê o custo
+4. Calculadora de preço (por margem desejada ou por preço de venda), mostrando lucro ou prejuízo já com a taxa do iFood
+5. Registro manual de pedidos
+6. Despesas fixas e variáveis
+7. Painel: faturamento, lucro, nº de pedidos, ranking de mais vendidos, filtros dia/semana/mês/ano
+Responsivo e mobile-first.
+
+## Depois do lançamento (o que ficou de fora)
+Integração iFood, multiusuário (funcionários), estoque, app nativo.
+
+## Stack e decisões técnicas (com o porquê)
+| Decisão | Porquê |
+|---|---|
+| Next.js (App Router) + TypeScript | Front e back no mesmo projeto, deploy simples na Vercel |
+| Tailwind + componentes no estilo shadcn/ui | Telas responsivas rápido. O registro do shadcn estava bloqueado no ambiente, então os poucos componentes (botão, campo, cartão) foram escritos à mão em src/components/ui |
+| Supabase (Postgres + Auth + RLS) | Banco, login e regras de acesso prontos; plano grátis cobre o início |
+| Vercel | Hospedagem com plano grátis e deploy a cada push |
+| Server Actions + Zod | Gravações validadas no servidor, sem precisar de API separada |
+| Dinheiro em centavos (inteiro) | Evita erro de arredondamento (R$ 0,10 + 0,20 ≠ 0,30 com decimal) |
+| Unidades base: g, ml, un | Ingrediente comprado em kg/L é convertido; custo fica por g/ml/un |
+| Pedido guarda "foto" do preço e do custo | Se o preço do pão subir amanhã, o lucro de ontem não muda |
+| Canais de venda com taxa própria | iFood (ex.: 27%), balcão (0%), WhatsApp, maquininha. Prepara a integração iFood |
+| Tudo pendurado em um "negócio" | Hoje 1 dono = 1 negócio; amanhã vira multiusuário sem refazer o banco |
+| Fuso America/Sao_Paulo | Fechamento do "dia" bate com o dia do dono, não com UTC |
+| Pagamentos (Mercado Pago/Asaas), e-mails (Resend), analytics | Ficam para a Fase 6, junto com a oferta |
+
+### Estrutura de pastas
+```
+oraculo/
+├─ PROJETO.md
+├─ .env.example              # nomes das variáveis, sem valores
+├─ supabase/
+│  └─ migrations/            # SQL do banco + regras RLS, versionado
+├─ src/
+│  ├─ app/
+│  │  ├─ (auth)/entrar, cadastro
+│  │  ├─ (app)/
+│  │  │  ├─ painel/          # dashboard
+│  │  │  ├─ ingredientes/
+│  │  │  ├─ produtos/        # ficha técnica + calculadora de preço
+│  │  │  ├─ pedidos/
+│  │  │  ├─ despesas/
+│  │  │  └─ configuracoes/   # canais e taxas
+│  │  └─ layout.tsx
+│  ├─ components/ui/         # shadcn
+│  ├─ components/            # componentes do app
+│  ├─ lib/
+│  │  ├─ supabase/           # clientes server/browser
+│  │  ├─ calculos.ts         # custo, margem, lucro (testado)
+│  │  └─ formato.ts          # moeda BRL, datas
+│  └─ proxy.ts               # protege rotas logadas (Next 16 renomeou middleware para proxy)
+└─ tests/                    # testes dos cálculos
+```
+
+### Modelo de dados
+Todas as tabelas têm `id uuid`, `negocio_id` e `criado_em`. RLS: o usuário só vê linhas de negócios em que é dono.
+
+- **negocios**: nome, dono_id (auth.users), fuso
+- **canais**: nome (iFood, Balcão…), taxa_percentual, taxa_fixa_centavos, ativo
+- **ingredientes**: nome, unidade_base (g | ml | un), preco_compra_centavos, quantidade_compra (na unidade base, ex.: 1000 g) → custo_por_unidade calculado
+- **produtos**: nome, categoria, preco_venda_centavos, ativo
+- **ficha_itens**: produto_id, ingrediente_id, quantidade (unidade base). Custo do produto = soma(quantidade × custo_por_unidade)
+- **pedidos**: data_hora, canal_id, taxa_canal_centavos (calculada e gravada), desconto_centavos, total_centavos, observacao
+- **pedido_itens**: pedido_id, produto_id, quantidade, preco_unitario_centavos (foto), custo_unitario_centavos (foto)
+- **despesas**: descricao, tipo (fixa | variavel), valor_centavos, data (variável) ou dia_vencimento (fixa, repete todo mês), categoria
+
+Contas do painel no período:
+- Faturamento = soma(total dos pedidos)
+- Custo dos produtos = soma(custo_unitario × quantidade)
+- Taxas = soma(taxa_canal)
+- Lucro bruto = faturamento − custo dos produtos − taxas
+- Lucro líquido = lucro bruto − despesas do período (fixas rateadas por dia no filtro de dia/semana)
+- Ranking = produtos por quantidade vendida (e por lucro)
+
+### Ordem de construção (fatias verticais)
+1. Projeto base + login/cadastro + criação automática do negócio e canais padrão
+2. Ingredientes
+3. Produtos com ficha técnica + calculadora de preço
+4. Pedidos manuais
+5. Despesas
+6. Painel com filtros
+7. Polimento mobile, dados de exemplo para demo
+
+## Como rodar localmente
+1. `npm install`
+2. Docker ligado, depois `npx supabase start` (aplica as migrations)
+3. Copie `.env.example` para `.env.local` com a URL e a chave publishable que o comando acima mostra
+4. `npm run dev` e abra http://localhost:3000
+
+## Métricas de sucesso do lançamento
+A definir na Fase 7.
+
+## Registro de decisões
+- 02/12/2026 — ICP e dor aprovados (Fase 1) — Jonas
+- 02/12/2026 — Fase 2 adiada — Jonas fará quando for escalar publicidade
+- 02/12/2026 — Escopo do MVP aprovado (Fase 3) — Jonas respondeu "Sim"
+- 02/12/2026 — Arquitetura aprovada (Fase 4) — Jonas
+- 02/12/2026 — Fatia 1 pronta: cadastro, login, sair, negócio e canais padrão criados no cadastro, RLS testada com 2 contas
