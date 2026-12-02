@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"despesas": {
+                  Row: {
+                    "categoria": string,"criado_em": string,"data": string,"descricao": string,"fim": string | null,"id": string,"negocio_id": string,"tipo": string,"valor_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria"?: string,"criado_em"?: string,"data": string,"descricao": string,"fim"?: string | null,"id"?: string,"negocio_id": string,"tipo": string,"valor_centavos": number
+                  }
+                  Update: {
+                    "categoria"?: string,"criado_em"?: string,"data"?: string,"descricao"?: string,"fim"?: string | null,"id"?: string,"negocio_id"?: string,"tipo"?: string,"valor_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "despesas_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ficha_itens": {
                   Row: {
                     "id": string,"ingrediente_id": string,"negocio_id": string,"produto_id": string,"quantidade": number

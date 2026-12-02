@@ -1,7 +1,7 @@
 # ORACULO (nome provisório)
 
 ## Status atual
-Fase: 5 (construção) | Fatias 1 a 4 prontas (login, ingredientes, produtos/preço, pedidos). Próximo passo: fatia 5 (despesas) | Última atualização: 02/12/2026
+Fase: 5 (construção) | Fatias 1 a 5 prontas (login, ingredientes, produtos/preço, pedidos, despesas). Próximo passo: fatia 6 (painel com filtros) | Última atualização: 02/12/2026
 
 ## Cliente ideal (ICP)
 Pequeno negócio de comida preparada (hamburgueria, lanchonete, pizzaria), que vende muito pelo iFood e hoje controla tudo em planilha (ou não controla).
@@ -82,7 +82,7 @@ Todas as tabelas têm `id uuid`, `negocio_id` e `criado_em`. RLS: o usuário só
 - **ficha_itens**: produto_id, ingrediente_id, quantidade (unidade base). Custo do produto = soma(quantidade × custo_por_unidade)
 - **pedidos**: data_hora, canal_id, taxa_canal_centavos (calculada e gravada), desconto_centavos, total_centavos, observacao
 - **pedido_itens**: pedido_id, produto_id (fica vazio se o produto for excluído), nome_produto (foto), quantidade, preco_unitario_centavos (foto), custo_unitario_centavos (foto)
-- **despesas**: descricao, tipo (fixa | variavel), valor_centavos, data (variável) ou dia_vencimento (fixa, repete todo mês), categoria
+- **despesas**: descricao, categoria, tipo (fixa | variavel), valor_centavos, data (variável: o dia; fixa: mês de início), fim (fixa: último mês que conta)
 
 Contas do painel no período:
 - Faturamento = soma(total dos pedidos)
@@ -122,3 +122,4 @@ A definir na Fase 7.
 - 02/12/2026 — Fatia 2 pronta: ingredientes (criar, editar, excluir), dono digita como compra (ex.: 2 kg por R$ 89,90) e vê o custo por kg, L ou unidade; nome repetido é bloqueado
 - 02/12/2026 — Fatia 3 pronta: produto com ficha técnica e custo ao vivo; lucro e margem por canal para o preço digitado; preço sugerido por margem desejada (margem = % do preço que sobra após custo e taxa); margem < 10% em amarelo, prejuízo em vermelho; ingrediente usado em produto não pode ser excluído
 - 02/12/2026 — Fatia 4 pronta: lançamento de pedido por toque (canal, produtos, quantidade, preço do item editável para cobrar diferente no iFood, desconto, outro dia/horário); preço, custo e taxa calculados e gravados no banco; lista do dia com faturamento e lucro bruto; excluir pedido; pedido antigo mantém o nome do produto mesmo se o produto for excluído
+- 02/12/2026 — Fatia 5 pronta: despesas variáveis (com data) e fixas (valor mensal desde um mês de início, com "parar" que mantém até o mês atual); visão por mês com totais. Fixas entram no painel divididas por dia (num dia entra 1/30 do aluguel; no mês, o valor cheio). Mudar valor de uma fixa altera o passado: para reajuste, parar a antiga e criar nova

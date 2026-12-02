@@ -71,7 +71,7 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <Link href={`/pedidos?dia=${somarDias(dia, -1)}`} className="rounded-md px-3 py-2 text-sm hover:bg-zinc-100" aria-label="Dia anterior">←</Link>
-        <p className="text-center font-medium capitalize">{dia === hoje ? "Hoje" : formatarDiaLongo(dia)}</p>
+        <p className="text-center font-medium">{dia === hoje ? "Hoje" : formatarDiaLongo(dia).replace(/^./, (c) => c.toUpperCase())}</p>
         {dia < hoje ? (
           <Link href={`/pedidos?dia=${somarDias(dia, 1)}`} className="rounded-md px-3 py-2 text-sm hover:bg-zinc-100" aria-label="Próximo dia">→</Link>
         ) : (
