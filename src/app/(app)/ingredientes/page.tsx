@@ -26,7 +26,7 @@ async function ListaIngredientes() {
   }
 
   return (
-    <Card className="p-0">
+    <Card semEspaco>
       <ul className="divide-y divide-zinc-100">
         {ingredientes.map((i) => {
           const unidade = i.unidade_base as UnidadeBase;

@@ -73,14 +73,14 @@ async function ListaDoMes({ searchParams }: { searchParams: PageProps<"/despesas
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[["Fixas", totais.fixas], ["Variáveis", totais.variaveis], ["Total do mês", totais.total]].map(([r, v]) => (
-          <Card key={r} className="p-3">
+          <Card key={r} semEspaco className="p-3">
             <p className="text-xs text-zinc-500">{r}</p>
             <p className="text-base font-bold sm:text-lg">{formatarMoeda(v as number)}</p>
           </Card>
         ))}
       </div>
 
-      <Card className="p-0">
+      <Card semEspaco>
         <h2 className="border-b border-zinc-100 px-4 py-2 text-sm font-semibold">Fixas do mês</h2>
         {fixas.length === 0 ? <p className="px-4 py-3 text-sm text-zinc-500">Nenhuma despesa fixa.</p> : (
           <ul className="divide-y divide-zinc-100" aria-label="Despesas fixas">
@@ -100,7 +100,7 @@ async function ListaDoMes({ searchParams }: { searchParams: PageProps<"/despesas
           </ul>
         )}
       </Card>
-      <Card className="p-0">
+      <Card semEspaco>
         <h2 className="border-b border-zinc-100 px-4 py-2 text-sm font-semibold">Variáveis do mês</h2>
         {variaveis.length === 0 ? <p className="px-4 py-3 text-sm text-zinc-500">Nenhuma despesa variável.</p> : (
           <ul className="divide-y divide-zinc-100" aria-label="Despesas variáveis">

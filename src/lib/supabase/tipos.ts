@@ -224,6 +224,9 @@ isOneToOne: false
               "custo": number,"nome": string,"preco": number,"produto_id": string,"quantidade": number
             }[]
                            },
+"painel":
+{ Args: { "p_fim": string,"p_inicio": string,"p_negocio_id": string }; Returns: Json
+                           },
 "registrar_pedido":
 { Args: { "p_canal_id": string,"p_data_local": string,"p_desconto_centavos": number,"p_itens": Json,"p_negocio_id": string,"p_observacao": string }; Returns: string
                            },

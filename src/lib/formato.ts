@@ -2,7 +2,7 @@ const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 const numero = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 
 export function formatarMoeda(centavos: number) {
-  return moeda.format(centavos / 100);
+  return moeda.format(centavos / 100 || 0); // "|| 0" evita "-R$ 0,00"
 }
 
 /** Para valores pequenos (custo por grama), mostra mais casas. */

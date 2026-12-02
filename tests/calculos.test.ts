@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatarMoeda } from "@/lib/formato";
 import {
   custoPorUnidadeBase,
   custoProduto,
@@ -97,4 +98,9 @@ describe("preço pela margem", () => {
     expect(resultadoVenda(preco, 1000, ifood).margem).toBeGreaterThanOrEqual(30);
   });
   it("impossível quando taxa + margem >= 100%", () => expect(precoParaMargem(1000, 73, ifood)).toBeNull());
+});
+
+
+describe("formatarMoeda", () => {
+  it("não mostra -R$ 0,00", () => expect(formatarMoeda(-0)).toBe(formatarMoeda(0)));
 });

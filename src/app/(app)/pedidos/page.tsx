@@ -80,15 +80,15 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">
-        <Card className="p-3">
+        <Card semEspaco className="p-3">
           <p className="text-xs text-zinc-500">Pedidos</p>
           <p className="text-base font-bold sm:text-lg">{lista.length}</p>
         </Card>
-        <Card className="p-3">
+        <Card semEspaco className="p-3">
           <p className="text-xs text-zinc-500">Faturamento</p>
           <p className="text-base font-bold sm:text-lg">{formatarMoeda(faturamento)}</p>
         </Card>
-        <Card className="p-3">
+        <Card semEspaco className="p-3">
           <p className="text-xs text-zinc-500">Lucro bruto</p>
           <p className={cn("text-base font-bold sm:text-lg", lucro < 0 ? "text-red-700" : "text-emerald-700")}>{formatarMoeda(lucro)}</p>
         </Card>
@@ -97,7 +97,7 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
       {lista.length === 0 ? (
         <Card className="text-center text-sm text-zinc-600">Nenhum pedido neste dia.</Card>
       ) : (
-        <Card className="p-0">
+        <Card semEspaco>
           <ul className="divide-y divide-zinc-100" aria-label="Pedidos do dia">
             {lista.map((p) => {
               const l = p.total_centavos - p.taxa_canal_centavos - p.custo_centavos;
