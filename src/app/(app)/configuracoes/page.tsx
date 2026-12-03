@@ -1,3 +1,4 @@
+import { InstalarApp } from "@/components/instalar-app";
 import { Instrucao } from "@/components/instrucao";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -61,6 +62,10 @@ async function Conteudo() {
           <h2 className="font-semibold">Seu negócio</h2>
           <FormNegocio nome={negocio.nome} />
           {email && <p className="text-xs text-zinc-500">Conta: {email}</p>}
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Instalar no celular</h2>
+          <InstalarApp />
         </Card>
         <Card className="space-y-3 border-red-200">
           <h2 className="font-semibold text-red-800">Começar do zero</h2>

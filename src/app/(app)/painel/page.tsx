@@ -60,6 +60,26 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
       .or(`tipo.eq.fixa,data.gte.${periodo.inicio}`),
     supabase.from("produtos").select("id", { count: "exact", head: true }).eq("negocio_id", negocio.id),
   ]);
+
+  // Conta nova: em vez de seis cartões zerados, um começo guiado.
+  if (!temProduto.count) {
+    const { count: insumos } = await supabase.from("ingredientes").select("id", { count: "exact", head: true }).eq("negocio_id", negocio.id);
+    return (
+      <Card className="mx-auto max-w-xl space-y-4 border-emerald-200 bg-emerald-50 text-center">
+        <p className="text-4xl" aria-hidden>👋</p>
+        <h2 className="text-xl font-semibold">Vamos descobrir quanto você lucra de verdade</h2>
+        <p className="text-sm text-zinc-700">
+          {insumos
+            ? "Seus insumos já estão aqui. Agora monte seu primeiro produto para ver o custo e o lucro em cada canal."
+            : "Em 3 minutos: escolha o que você vende, confira os preços dos insumos e veja o lucro do seu produto principal."}
+        </p>
+        <Link href={insumos ? "/produtos/novo" : "/boas-vindas"} className="block rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-marca-escura">
+          {insumos ? "Montar meu primeiro produto" : "Começar agora (3 minutos)"}
+        </Link>
+        <div className="text-left"><BotaoExemplo /></div>
+      </Card>
+    );
+  }
   const d = painel.data as unknown as DadosPainel;
   const despesas = despesasNoPeriodo(
     (desp.data ?? []).map((x): Despesa => ({ tipo: x.tipo as Despesa["tipo"], valorCentavos: x.valor_centavos, data: x.data, fim: x.fim, categoria: x.categoria })),
@@ -74,6 +94,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
 
   return (
     <div className="space-y-5">
+      <Instrucao id="painel" passos={[
+          "Escolha o período em cima: Dia, Semana, Mês ou Ano. As setas voltam para períodos anteriores.",
+          "O gráfico redondo mostra para onde foi cada real vendido: insumos, taxas, entregas, despesas e o que sobrou de lucro.",
+          "Passe o mouse ou toque numa fatia (ou na legenda) para ver a porcentagem e o valor.",
+          "Os números vêm dos pedidos e despesas que você lança. Quanto mais em dia, mais certo o painel.",
+        ]} />
       {/* Filtros */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Período" className="grid grid-cols-4 rounded-lg bg-zinc-100 p-1 text-sm">
@@ -93,17 +119,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         </div>
       </div>
 
-      {!temProduto.count && (
-        <Card className="border-emerald-200 bg-emerald-50">
-          <p className="font-semibold">Comece em 3 passos</p>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-            <li><Link href="/insumos" className="text-emerald-800 underline">Cadastre seus insumos</Link> com o preço que você paga.</li>
-            <li><Link href="/produtos/novo" className="text-emerald-800 underline">Monte seus lanches</Link> e veja o custo e o lucro de cada um.</li>
-            <li><Link href="/pedidos" className="text-emerald-800 underline">Lance os pedidos</Link> do dia. Este painel mostra o resultado.</li>
-          </ol>
-          <BotaoExemplo />
-        </Card>
-      )}
 
       {/* Números principais */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -248,12 +263,6 @@ export default function PaginaPainel({ searchParams }: PageProps<"/painel">) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Painel</h1>
-      <Instrucao id="painel" passos={[
-          "Escolha o período em cima: Dia, Semana, Mês ou Ano. As setas voltam para períodos anteriores.",
-          "O gráfico redondo mostra para onde foi cada real vendido: insumos, taxas, entregas, despesas e o que sobrou de lucro.",
-          "Passe o mouse ou toque numa fatia (ou na legenda) para ver a porcentagem e o valor.",
-          "Os números vêm dos pedidos e despesas que você lança. Quanto mais em dia, mais certo o painel.",
-        ]} />
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

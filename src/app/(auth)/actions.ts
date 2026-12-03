@@ -52,7 +52,7 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
     password: dados.data.senha,
     options: {
       data: { nome_negocio: dados.data.nomeNegocio },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/confirmar`,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/confirmar?proximo=/boas-vindas`,
     },
   });
   if (error) {
@@ -62,7 +62,7 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
   }
   if (!data.session) return { aviso: "Conta criada! Enviamos um link para seu e-mail. Clique nele para entrar." };
   revalidatePath("/", "layout");
-  redirect("/painel");
+  redirect("/boas-vindas");
 }
 
 export async function sair() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,15 +24,18 @@ type Props = {
 
 export function FormAuth({ acao, campos, textoBotao }: Props) {
   const [estado, formAction, enviando] = useActionState(acao, {});
+  const [verSenha, setVerSenha] = useState(false);
   return (
     <form action={formAction} className="space-y-4">
       {campos.map((c) => (
         <div key={c.nome} className="space-y-1.5">
           <Label htmlFor={c.nome}>{c.rotulo}</Label>
+          <div className="relative">
           <Input
             id={c.nome}
             name={c.nome}
-            type={c.tipo ?? "text"}
+            type={c.tipo === "password" && verSenha ? "text" : (c.tipo ?? "text")}
+            className={c.tipo === "password" ? "pr-20" : undefined}
             autoComplete={c.autoComplete}
             placeholder={c.placeholder}
             minLength={c.minLength}
@@ -40,6 +43,17 @@ export function FormAuth({ acao, campos, textoBotao }: Props) {
             aria-describedby={c.dica ? `${c.nome}-dica` : undefined}
             required
           />
+          {c.tipo === "password" && (
+            <button
+              type="button"
+              onClick={() => setVerSenha((v) => !v)}
+              aria-pressed={verSenha}
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+            >
+              {verSenha ? "Esconder" : "Mostrar"}
+            </button>
+          )}
+          </div>
           {c.dica && (
             <p id={`${c.nome}-dica`} className="text-xs text-zinc-500">
               {c.dica}
