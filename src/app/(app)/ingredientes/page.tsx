@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
+import { AbasIngredientes } from "./abas";
 import { FormIngrediente } from "./form-ingrediente";
 
 export const metadata = { title: "Ingredientes | Oráculo" };
@@ -13,9 +14,17 @@ async function ListaIngredientes() {
   const { supabase, negocio } = await obterNegocio();
   const { data: ingredientes } = await supabase
     .from("ingredientes")
-    .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos")
+    .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos, compra_itens(quantidade, preco_centavos, compras(data, criado_em))")
     .eq("negocio_id", negocio.id)
     .order("nome");
+
+  // Variação entre as duas últimas compras de cada ingrediente
+  const variacao = (itens: { quantidade: number; preco_centavos: number; compras: { data: string; criado_em: string } | null }[]) => {
+    const ord = [...itens].sort((a, b) => (b.compras!.data + b.compras!.criado_em).localeCompare(a.compras!.data + a.compras!.criado_em));
+    if (ord.length < 2) return { ultima: ord[0]?.compras?.data, pct: null };
+    const [u, a] = ord.map((i) => i.preco_centavos / Number(i.quantidade));
+    return { ultima: ord[0].compras!.data, pct: a > 0 ? ((u - a) / a) * 100 : null };
+  };
 
   if (!ingredientes?.length) {
     return (
@@ -33,6 +42,7 @@ async function ListaIngredientes() {
           const qtd = Number(i.quantidade_compra);
           const compra = paraUnidadeExibicao(qtd, unidade);
           const ref = custoReferencia(i.preco_compra_centavos, qtd, unidade);
+          const v = variacao(i.compra_itens);
           return (
             <li key={i.id}>
               <Link href={`/ingredientes/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
@@ -40,11 +50,17 @@ async function ListaIngredientes() {
                   <p className="truncate font-medium">{i.nome}</p>
                   <p className="text-xs text-zinc-500">
                     {formatarNumero(compra.quantidade)} {compra.unidade} por {formatarMoeda(i.preco_compra_centavos)}
+                    {v.ultima && ` · comprado em ${v.ultima.slice(8, 10)}/${v.ultima.slice(5, 7)}`}
                   </p>
                 </div>
                 <p className="shrink-0 text-right text-sm font-semibold">
                   {formatarMoedaPrecisa(ref.centavos)}
                   <span className="font-normal text-zinc-500">/{ref.unidade}</span>
+                  {v.pct !== null && Math.abs(v.pct) >= 0.1 && (
+                    <span className={`block text-xs ${v.pct > 0 ? "text-red-700" : "text-emerald-700"}`}>
+                      {v.pct > 0 ? "▲" : "▼"} {Math.abs(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+                    </span>
+                  )}
                 </p>
               </Link>
             </li>
@@ -58,9 +74,15 @@ async function ListaIngredientes() {
 export default function PaginaIngredientes() {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
-      <div className="space-y-2 md:order-2">
-        <h1 className="text-2xl font-semibold">Ingredientes</h1>
-        <p className="text-sm text-zinc-600">Toque em um ingrediente para editar o preço quando ele mudar.</p>
+      <div className="space-y-3 md:order-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold">Ingredientes</h1>
+          <AbasIngredientes atual="lista" />
+        </div>
+        <Link href="/ingredientes/compras" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm hover:border-emerald-400">
+          <span><span className="font-semibold text-emerald-800">Comprou de novo?</span> <span className="text-zinc-700">Registre a compra e os preços se atualizam sozinhos.</span></span>
+          <span className="shrink-0 font-semibold text-emerald-800">Registrar compra →</span>
+        </Link>
         <Suspense fallback={<Carregando />}>
           <ListaIngredientes />
         </Suspense>

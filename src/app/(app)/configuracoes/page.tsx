@@ -63,7 +63,7 @@ async function Conteudo() {
         </Card>
         <Card className="space-y-3 border-red-200">
           <h2 className="font-semibold text-red-800">Começar do zero</h2>
-          <p className="text-sm text-zinc-600">Apaga pedidos, produtos, ingredientes e despesas. Útil depois de testar com os dados de exemplo. Não dá para desfazer.</p>
+          <p className="text-sm text-zinc-600">Apaga pedidos, produtos, ingredientes, compras, despesas e agenda. Útil depois de testar com os dados de exemplo. Não dá para desfazer.</p>
           <FormApagar />
         </Card>
       </div>

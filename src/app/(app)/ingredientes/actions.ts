@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { lerQuantidade, paraUnidadeBase, reaisParaCentavos } from "@/lib/calculos";
+import { hojeNoFuso } from "@/lib/datas";
 import { obterNegocio } from "@/lib/negocio";
 
 export type EstadoIngrediente = { erro?: string; ok?: string; valores?: Record<string, string> };
@@ -37,13 +38,22 @@ export async function salvarIngrediente(_: EstadoIngrediente, form: FormData): P
     atualizado_em: new Date().toISOString(),
   };
 
-  const { error } = dados.data.id
-    ? await supabase.from("ingredientes").update(linha).eq("id", dados.data.id).eq("negocio_id", negocio.id)
-    : await supabase.from("ingredientes").insert({ ...linha, negocio_id: negocio.id });
+  const { data: salvo, error } = dados.data.id
+    ? await supabase.from("ingredientes").update(linha).eq("id", dados.data.id).eq("negocio_id", negocio.id).select("id").maybeSingle()
+    : await supabase.from("ingredientes").insert({ ...linha, negocio_id: negocio.id }).select("id").single();
 
   if (error) {
     if (error.code === "23505") return falha("Já existe um ingrediente com esse nome.");
     return falha("Não foi possível salvar. Tente de novo.");
+  }
+  // Ingrediente novo: o preço informado vira a primeira compra do histórico.
+  if (!dados.data.id && salvo) {
+    await supabase.rpc("registrar_compra", {
+      p_negocio_id: negocio.id,
+      p_data: hojeNoFuso(negocio.fuso),
+      p_fornecedor: "",
+      p_itens: [{ ingrediente_id: salvo.id, quantidade: base.quantidade, preco_centavos: preco }],
+    });
   }
   if (dados.data.id) redirect("/ingredientes");
   refresh();
