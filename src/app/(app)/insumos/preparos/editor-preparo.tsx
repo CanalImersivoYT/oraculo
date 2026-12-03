@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { NovoInsumoRapido } from "@/components/novo-insumo-rapido";
+import { JanelaNovoInsumo } from "@/components/novo-insumo-rapido";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +26,7 @@ export function EditorPreparo({ insumos: iniciais, inicial }: { insumos: InsumoO
   );
   const [msg, setMsg] = useState<{ erro?: string; ok?: string }>({});
   const [salvando, iniciar] = useTransition();
+  const [janelaPara, setJanelaPara] = useState<number | null>(null);
 
   const porId = new Map(insumos.map((i) => [i.id, i]));
   const validos = linhas.flatMap((l) => {
@@ -75,9 +76,10 @@ export function EditorPreparo({ insumos: iniciais, inicial }: { insumos: InsumoO
           const q = lerQuantidade(l.quantidade);
           return (
             <div key={l.chave} className="grid grid-cols-[1fr_6.5rem_auto] items-center gap-2">
-              <select aria-label={`Insumo da receita ${idx + 1}`} value={l.ingredienteId} onChange={(e) => atualizar(l.chave, "ingredienteId", e.target.value)}
+              <select aria-label={`Insumo da receita ${idx + 1}`} value={l.ingredienteId} onChange={(e) => (e.target.value === "__novo" ? setJanelaPara(l.chave) : atualizar(l.chave, "ingredienteId", e.target.value))}
                 className="h-11 min-w-0 rounded-lg border border-zinc-300 bg-cartao px-2 text-base">
                 <option value="">Escolha...</option>
+                <option value="__novo">+ Cadastrar insumo novo</option>
                 {insumos.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}
               </select>
               <div className="relative">
@@ -92,12 +94,15 @@ export function EditorPreparo({ insumos: iniciais, inicial }: { insumos: InsumoO
           );
         })}
         <Button type="button" variante="secundario" className="h-9" onClick={() => setLinhas((ls) => [...ls, novaLinha()])}>+ Adicionar insumo</Button>
-        <NovoInsumoRapido
+        <button type="button" onClick={() => setJanelaPara(0)} className="block text-sm font-medium text-emerald-700 hover:underline">+ Cadastrar insumo novo</button>
+        <JanelaNovoInsumo
+          aberta={janelaPara !== null}
+          aoFechar={() => setJanelaPara(null)}
           aoCriar={(novo) => {
             setInsumos((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
             setLinhas((ls) => {
-              const vazia = ls.find((l) => !l.ingredienteId);
-              return vazia ? ls.map((l) => (l.chave === vazia.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];
+              const alvo = ls.find((l) => l.chave === janelaPara) ?? ls.find((l) => !l.ingredienteId);
+              return alvo ? ls.map((l) => (l.chave === alvo.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];
             });
           }}
         />

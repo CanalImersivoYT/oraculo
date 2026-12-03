@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { custoProduto, lerQuantidade, precoParaMargem, reaisParaCentavos, resultadoVenda, type Canal } from "@/lib/calculos";
+import { custoProduto, lerQuantidade, precoParaLucro, precoParaMargem, reaisParaCentavos, resultadoVenda, type Canal } from "@/lib/calculos";
 import { centavosParaCampo, formatarMoeda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
-import { NovoInsumoRapido } from "@/components/novo-insumo-rapido";
+import { JanelaNovoInsumo, type InsumoCriado } from "@/components/novo-insumo-rapido";
 import { salvarProduto } from "./actions";
 import type { IngredienteOpcao } from "./dados";
 
@@ -34,6 +34,10 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
       : [novaLinha()],
   );
   const [margemDesejada, setMargemDesejada] = useState("30");
+  const [tipoMeta, setTipoMeta] = useState<"pct" | "reais">("pct");
+  const [lucroDesejado, setLucroDesejado] = useState("");
+  // Linha que pediu o cadastro de insumo novo (null = janela fechada; 0 = botão geral)
+  const [janelaPara, setJanelaPara] = useState<number | null>(null);
   const [erro, setErro] = useState<string>();
   const [salvando, iniciarSalvar] = useTransition();
 
@@ -51,6 +55,15 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
         );
   const precoCentavos = reaisParaCentavos(preco);
   const margemNum = lerQuantidade(margemDesejada) ?? 0;
+  const lucroCentavos = reaisParaCentavos(lucroDesejado);
+
+  function usarInsumoNovo(novo: InsumoCriado) {
+    setIngredientes((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setLinhas((ls) => {
+      const alvo = ls.find((l) => l.chave === janelaPara) ?? ls.find((l) => !l.ingredienteId);
+      return alvo ? ls.map((l) => (l.chave === alvo.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];
+    });
+  }
 
   const atualizar = (chave: number, campo: "ingredienteId" | "quantidade", valor: string) =>
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: valor } : l)));
@@ -117,10 +130,11 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
                   <select
                     aria-label={`Insumo ${idx + 1}`}
                     value={l.ingredienteId}
-                    onChange={(e) => atualizar(l.chave, "ingredienteId", e.target.value)}
+                    onChange={(e) => (e.target.value === "__novo" ? setJanelaPara(l.chave) : atualizar(l.chave, "ingredienteId", e.target.value))}
                     className="h-11 min-w-0 rounded-lg border border-zinc-300 bg-cartao px-2 text-base"
                   >
                     <option value="">Escolha...</option>
+                    <option value="__novo">+ Cadastrar insumo novo</option>
                     {ingredientes.map((i) => (
                       <option key={i.id} value={i.id}>{i.nome}{i.ehPreparo ? " (receita)" : ""}</option>
                     ))}
@@ -154,15 +168,10 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
           <Button type="button" variante="secundario" onClick={() => setLinhas((ls) => [...ls, novaLinha()])} className="w-full">
             + Adicionar insumo
           </Button>
-          <NovoInsumoRapido
-            aoCriar={(novo) => {
-              setIngredientes((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
-              setLinhas((ls) => {
-                const vazia = ls.find((l) => !l.ingredienteId);
-                return vazia ? ls.map((l) => (l.chave === vazia.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];
-              });
-            }}
-          />
+          <button type="button" onClick={() => setJanelaPara(0)} className="w-full rounded-lg border border-dashed border-emerald-400 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+            + Cadastrar insumo novo
+          </button>
+          <JanelaNovoInsumo aberta={janelaPara !== null} aoFechar={() => setJanelaPara(null)} aoCriar={usarInsumoNovo} />
         </fieldset>
         )}
       </Card>
@@ -211,21 +220,39 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
         </Card>
 
         <Card className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="margem">Quero lucrar (% do preço)</Label>
-            <div className="relative w-24">
-              <Input id="margem" inputMode="decimal" value={margemDesejada} onChange={(e) => setMargemDesejada(e.target.value)} className="pr-7" />
-              <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-zinc-500">%</span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Label htmlFor="margem">Quero lucrar</Label>
+            <div className="flex items-center gap-2">
+              <div role="radiogroup" aria-label="Lucro em porcentagem ou em reais" className="grid grid-cols-2 rounded-lg bg-zinc-100 p-1 text-sm">
+                {([["pct", "%"], ["reais", "R$"]] as const).map(([v, r]) => (
+                  <button key={v} type="button" role="radio" aria-checked={tipoMeta === v} onClick={() => setTipoMeta(v)}
+                    className={cn("rounded-md px-3 py-1.5", tipoMeta === v ? "bg-cartao font-medium shadow-sm" : "text-zinc-600")}>
+                    {r}
+                  </button>
+                ))}
+              </div>
+              {tipoMeta === "pct" ? (
+                <div className="relative w-24">
+                  <Input id="margem" aria-label="Lucro em % do preço" inputMode="decimal" value={margemDesejada} onChange={(e) => setMargemDesejada(e.target.value)} className="pr-7" />
+                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-zinc-500">%</span>
+                </div>
+              ) : (
+                <div className="relative w-28">
+                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-zinc-500">R$</span>
+                  <Input id="margem" aria-label="Lucro em reais por venda" inputMode="decimal" value={lucroDesejado} onChange={(e) => setLucroDesejado(e.target.value)} placeholder="10,00" className="pl-9" />
+                </div>
+              )}
             </div>
           </div>
+          <p className="-mt-1 text-xs text-zinc-500">{tipoMeta === "pct" ? "Quanto do preço sobra para você." : "Quanto você quer ganhar limpo em cada venda."}</p>
           <ul className="divide-y divide-zinc-100 text-sm">
             {canais.map((c) => {
-              const sugerido = custo > 0 ? precoParaMargem(custo, margemNum, c) : null;
+              const sugerido = custo <= 0 ? null : tipoMeta === "pct" ? precoParaMargem(custo, margemNum, c) : lucroCentavos !== null ? precoParaLucro(custo, lucroCentavos, c) : null;
               return (
                 <li key={c.nome} className="flex items-center justify-between gap-2 py-2">
                   <span>Preço no {c.nome}</span>
                   {sugerido === null ? (
-                    <span className="text-zinc-500">{custo > 0 ? "margem impossível" : modo === "rapido" ? "digite o custo" : "monte a ficha"}</span>
+                    <span className="text-zinc-500">{custo > 0 ? (tipoMeta === "reais" ? "digite o lucro" : "margem impossível") : modo === "rapido" ? "digite o custo" : "monte a ficha"}</span>
                   ) : (
                     <span className="flex items-center gap-2">
                       <strong>{formatarMoeda(sugerido)}</strong>

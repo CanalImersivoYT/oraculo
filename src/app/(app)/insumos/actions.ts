@@ -95,3 +95,15 @@ export async function criarInsumoRapido(dados: { nome: string; quantidade: strin
   });
   return { insumo: { id: data.id, nome: v.data.nome, unidadeBase: base.unidadeBase, quantidadeCompra: base.quantidade, precoCompraCentavos: preco, ehPreparo: false } };
 }
+
+/** Remove direto da lista (botão X). Insumos e receitas base usam a mesma tabela. */
+export async function removerDaLista(id: string): Promise<{ erro?: string }> {
+  const v = z.uuid().safeParse(id);
+  if (!v.success) return { erro: "Item inválido." };
+  const { supabase, negocio } = await obterNegocio();
+  const { error } = await supabase.from("ingredientes").delete().eq("id", v.data).eq("negocio_id", negocio.id);
+  if (error?.code === "23503") return { erro: "Está em algum produto ou receita base. Tire de lá antes." };
+  if (error) return { erro: "Não foi possível remover. Tente de novo." };
+  refresh();
+  return {};
+}

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Instrucao } from "@/components/instrucao";
+import { BotaoRemover } from "@/components/botao-remover";
 import { Card } from "@/components/ui/card";
-import { custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
+import { custoPor100, custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
 import { AbasIngredientes } from "../abas";
@@ -31,19 +32,22 @@ async function Lista() {
           const q = Number(p.quantidade_compra);
           const rende = paraUnidadeExibicao(q, u);
           const ref = custoReferencia(p.preco_compra_centavos, q, u);
+          const cem = custoPor100(p.preco_compra_centavos, q, u);
           return (
-            <li key={p.id}>
-              <Link href={`/insumos/preparos/${p.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
+            <li key={p.id} className="flex items-center gap-1 pr-3 hover:bg-zinc-50">
+              <Link href={`/insumos/preparos/${p.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-5">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.nome}</p>
                   <p className="text-xs text-zinc-500">
                     {p.preparo_itens.length} insumos · rende {formatarNumero(rende.quantidade)} {rende.unidade} · lote {formatarMoeda(p.preco_compra_centavos)}
                   </p>
                 </div>
-                <p className="shrink-0 text-sm font-semibold">
-                  {formatarMoedaPrecisa(ref.centavos)}<span className="font-normal text-zinc-500">/{ref.unidade}</span>
+                <p className="shrink-0 text-right text-sm font-semibold">
+                  {formatarMoedaPrecisa(cem.centavos)}{cem.unidade === "un" && <span className="font-normal text-zinc-500">/un</span>}
+                  {cem.unidade !== "un" && <span className="block text-xs font-normal text-zinc-500">a cada {cem.unidade}<span className="hidden sm:inline"> · {formatarMoedaPrecisa(ref.centavos)}/{ref.unidade}</span></span>}
                 </p>
               </Link>
+              <BotaoRemover id={p.id} nome={p.nome} />
             </li>
           );
         })}

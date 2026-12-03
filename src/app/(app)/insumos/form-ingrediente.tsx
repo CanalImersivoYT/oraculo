@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { custoReferencia, lerQuantidade, paraUnidadeBase, reaisParaCentavos, UNIDADES_COMPRA, type UnidadeCompra } from "@/lib/calculos";
+import { custoPor100, custoReferencia, lerQuantidade, paraUnidadeBase, reaisParaCentavos, UNIDADES_COMPRA, type UnidadeCompra } from "@/lib/calculos";
 import { formatarMoedaPrecisa } from "@/lib/formato";
 import { salvarIngrediente } from "./actions";
 
@@ -18,7 +18,9 @@ function previa(form: HTMLFormElement | null) {
   if (q === null || p === null) return null;
   const base = paraUnidadeBase(q, f.get("unidade") as UnidadeCompra);
   const ref = custoReferencia(p, base.quantidade, base.unidadeBase);
-  return `Custo: ${formatarMoedaPrecisa(ref.centavos)} por ${ref.unidade}`;
+  const cem = custoPor100(p, base.quantidade, base.unidadeBase);
+  if (cem.unidade === "un") return `Custo: ${formatarMoedaPrecisa(cem.centavos)} por unidade`;
+  return `Custo: ${formatarMoedaPrecisa(cem.centavos)} a cada ${cem.unidade} (${formatarMoedaPrecisa(ref.centavos)}/${ref.unidade})`;
 }
 
 export function FormIngrediente({ inicial }: Props) {

@@ -97,3 +97,20 @@ export function precoParaMargem(custoCentavos: number, margemPercentual: number,
   if (divisor <= 0) return null;
   return Math.ceil((custoCentavos + canal.taxaFixaCentavos) / divisor - 1e-9);
 }
+
+/** Custo a cada 100 g ou 100 ml (por unidade quando é "un"), em centavos. */
+export function custoPor100(precoCentavos: number, quantidadeBase: number, unidadeBase: UnidadeBase) {
+  const porBase = custoPorUnidadeBase(precoCentavos, quantidadeBase);
+  if (unidadeBase === "un") return { centavos: porBase, unidade: "un" };
+  return { centavos: porBase * 100, unidade: `100 ${unidadeBase}` };
+}
+
+/**
+ * Preço que deixa um lucro em reais por venda depois do custo e da taxa do canal.
+ * preço = (custo + taxa fixa + lucro) / (1 - taxa%). Arredonda para cima no centavo.
+ */
+export function precoParaLucro(custoCentavos: number, lucroCentavos: number, canal: Canal) {
+  const divisor = 1 - canal.taxaPercentual / 100;
+  if (divisor <= 0) return null;
+  return Math.ceil((custoCentavos + canal.taxaFixaCentavos + lucroCentavos) / divisor - 1e-9);
+}

@@ -104,3 +104,23 @@ describe("preço pela margem", () => {
 describe("formatarMoeda", () => {
   it("não mostra -R$ 0,00", () => expect(formatarMoeda(-0)).toBe(formatarMoeda(0)));
 });
+
+import { custoPor100 } from "../src/lib/calculos";
+describe("custoPor100", () => {
+  it("mostra o custo a cada 100 g, 100 ml ou por unidade", () => {
+    expect(custoPor100(4590, 1000, "g")).toEqual({ centavos: 459, unidade: "100 g" });
+    expect(custoPor100(800, 2000, "ml")).toEqual({ centavos: 40, unidade: "100 ml" });
+    expect(custoPor100(1200, 10, "un")).toEqual({ centavos: 120, unidade: "un" });
+  });
+});
+
+import { precoParaLucro, resultadoVenda as rv } from "../src/lib/calculos";
+describe("precoParaLucro", () => {
+  it("acha o preço que deixa o lucro em reais pedido", () => {
+    const ifood = { nome: "iFood", taxaPercentual: 27, taxaFixaCentavos: 0 };
+    const p = precoParaLucro(1000, 1000, ifood)!;
+    expect(p).toBe(2740);
+    expect(rv(p, 1000, ifood).lucro).toBeGreaterThanOrEqual(1000);
+    expect(precoParaLucro(500, 200, { nome: "Balcão", taxaPercentual: 0, taxaFixaCentavos: 100 })).toBe(800);
+  });
+});

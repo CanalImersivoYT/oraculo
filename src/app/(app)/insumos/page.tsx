@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Card } from "@/components/ui/card";
-import { custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
+import { BotaoRemover } from "@/components/botao-remover";
+import { custoPor100, custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
 import { AbasIngredientes } from "./abas";
@@ -44,10 +45,11 @@ async function ListaIngredientes() {
           const qtd = Number(i.quantidade_compra);
           const compra = paraUnidadeExibicao(qtd, unidade);
           const ref = custoReferencia(i.preco_compra_centavos, qtd, unidade);
+          const cem = custoPor100(i.preco_compra_centavos, qtd, unidade);
           const v = variacao(i.compra_itens);
           return (
-            <li key={i.id}>
-              <Link href={`/insumos/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
+            <li key={i.id} className="flex items-center gap-1 pr-3 hover:bg-zinc-50">
+              <Link href={`/insumos/${i.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-5">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{i.nome}</p>
                   <p className="text-xs text-zinc-500">
@@ -56,8 +58,9 @@ async function ListaIngredientes() {
                   </p>
                 </div>
                 <p className="shrink-0 text-right text-sm font-semibold">
-                  {formatarMoedaPrecisa(ref.centavos)}
-                  <span className="font-normal text-zinc-500">/{ref.unidade}</span>
+                  {formatarMoedaPrecisa(cem.centavos)}
+                  {cem.unidade === "un" && <span className="font-normal text-zinc-500">/un</span>}
+                  {cem.unidade !== "un" && <span className="block text-xs font-normal text-zinc-500">a cada {cem.unidade}<span className="hidden sm:inline"> · {formatarMoedaPrecisa(ref.centavos)}/{ref.unidade}</span></span>}
                   {v.pct !== null && Math.abs(v.pct) >= 0.1 && (
                     <span className={`block text-xs ${v.pct > 0 ? "text-red-700" : "text-emerald-700"}`}>
                       {v.pct > 0 ? "▲" : "▼"} {Math.abs(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
@@ -65,6 +68,7 @@ async function ListaIngredientes() {
                   )}
                 </p>
               </Link>
+              <BotaoRemover id={i.id} nome={i.nome} />
             </li>
           );
         })}
@@ -82,9 +86,9 @@ export default function PaginaIngredientes() {
       </div>
       <Instrucao id="insumos" passos={[
           "Cadastre cada insumo do jeito que você compra: nome, quantidade (ex.: 2 kg) e quanto pagou (ex.: R$ 89,90).",
-          "O Oráculo calcula o custo por kg, litro ou unidade, que é usado nas fichas dos produtos.",
+          "O Oráculo mostra quanto custa cada 100 g (ou 100 ml, ou a unidade). Esse custo vai direto para as fichas dos produtos.",
           "Comprou de novo? Vá em Compras e registre: o preço novo substitui o antigo e fica no histórico.",
-          "Toque num insumo para ver o histórico de preços ou corrigir o cadastro.",
+          "Toque num insumo para ver o histórico de preços ou corrigir o cadastro. O × do lado remove.",
         ]} />
     <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-3 md:order-2">
