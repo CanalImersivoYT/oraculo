@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "canais": {
+            "agenda": {
+                  Row: {
+                    "criado_em": string,"data": string,"feito": boolean,"id": string,"negocio_id": string,"texto": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"data": string,"feito"?: boolean,"id"?: string,"negocio_id": string,"texto": string,"tipo": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"data"?: string,"feito"?: boolean,"id"?: string,"negocio_id"?: string,"texto"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agenda_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"canais": {
                   Row: {
                     "ativo": boolean,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"taxa_fixa_centavos": number,"taxa_percentual": number
                   }

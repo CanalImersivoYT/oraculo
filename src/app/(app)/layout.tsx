@@ -42,7 +42,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 py-6">
         <Suspense fallback={<Carregando />}>{children}</Suspense>
       </main>
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-zinc-200 bg-cartao pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-zinc-200 bg-cartao pb-[env(safe-area-inset-bottom)] md:hidden">
         <Suspense>
           <Menu variante="base" />
         </Suspense>

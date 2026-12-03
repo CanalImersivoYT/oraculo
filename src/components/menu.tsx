@@ -10,6 +10,7 @@ const MENU = [
   { href: "/produtos", rotulo: "Produtos" },
   { href: "/ingredientes", rotulo: "Ingredientes" },
   { href: "/despesas", rotulo: "Despesas" },
+  { href: "/agenda", rotulo: "Agenda" },
 ];
 
 export function Menu({ variante }: { variante: "topo" | "base" }) {
@@ -24,7 +25,7 @@ export function Menu({ variante }: { variante: "topo" | "base" }) {
         className={cn(
           variante === "topo"
             ? cn("rounded-md px-3 py-1.5 text-sm hover:bg-zinc-100", ativo ? "bg-zinc-100 font-medium text-zinc-900" : "text-zinc-700")
-            : cn("py-3 text-center text-xs font-medium", ativo ? "text-emerald-700" : "text-zinc-600"),
+            : cn("py-3 text-center text-[11px] font-medium", ativo ? "text-emerald-700" : "text-zinc-600"),
         )}
       >
         {variante === "base" && <span className={cn("mx-auto mb-1 block h-1 w-6 rounded-full", ativo ? "bg-emerald-600" : "bg-transparent")} />}
