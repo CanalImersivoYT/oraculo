@@ -1,6 +1,6 @@
 // Quanto de despesa cai num período. Datas como "AAAA-MM-DD"; fim do período é exclusivo.
 
-export type Despesa = { tipo: "fixa" | "variavel"; valorCentavos: number; data: string; fim: string | null };
+export type Despesa = { tipo: "fixa" | "variavel"; valorCentavos: number; data: string; fim: string | null; categoria?: string };
 
 export const CATEGORIAS = ["Aluguel", "Energia", "Água", "Gás", "Internet", "Funcionários", "Embalagens", "Marketing", "Impostos", "Manutenção", "Outros"];
 
@@ -29,14 +29,26 @@ function proximoDia(dia: string) {
 export function despesasNoPeriodo(despesas: Despesa[], inicio: string, fimExclusivo: string) {
   let variaveis = 0;
   let fixas = 0;
+  const categorias = new Map<string, number>();
+  const somar = (c: string | undefined, v: number) => categorias.set(c ?? "Outros", (categorias.get(c ?? "Outros") ?? 0) + v);
   for (const d of despesas) {
     if (d.tipo === "variavel") {
-      if (d.data >= inicio && d.data < fimExclusivo) variaveis += d.valorCentavos;
+      if (d.data >= inicio && d.data < fimExclusivo) {
+        variaveis += d.valorCentavos;
+        somar(d.categoria, d.valorCentavos);
+      }
       continue;
     }
+    let parte = 0;
     for (let dia = inicio; dia < fimExclusivo; dia = proximoDia(dia)) {
-      if (fixaAtivaNoMes(d, dia)) fixas += d.valorCentavos / diasNoMes(dia);
+      if (fixaAtivaNoMes(d, dia)) parte += d.valorCentavos / diasNoMes(dia);
     }
+    fixas += parte;
+    if (parte > 0) somar(d.categoria, parte);
   }
-  return { variaveis, fixas: Math.round(fixas), total: variaveis + Math.round(fixas) };
+  const porCategoria = [...categorias]
+    .map(([categoria, valor]) => ({ categoria, valor: Math.round(valor) }))
+    .filter((c) => c.valor > 0)
+    .sort((a, b) => b.valor - a.valor);
+  return { variaveis, fixas: Math.round(fixas), total: variaveis + Math.round(fixas), porCategoria };
 }

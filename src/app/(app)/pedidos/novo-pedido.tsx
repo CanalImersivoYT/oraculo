@@ -19,6 +19,7 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
   const [canalId, setCanalId] = useState(canais[0]?.id ?? "");
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
   const [desconto, setDesconto] = useState("");
+  const [entrega, setEntrega] = useState("");
   const [observacao, setObservacao] = useState("");
   const [outroHorario, setOutroHorario] = useState(false);
   const [dataLocal, setDataLocal] = useState("");
@@ -46,7 +47,8 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
   const descontoC = Math.min(reaisParaCentavos(desconto) ?? 0, subtotal);
   const total = subtotal - descontoC;
   const taxa = canal && total > 0 ? Math.round((total * canal.taxaPercentual) / 100) + canal.taxaFixaCentavos : 0;
-  const lucro = total - taxa - custo;
+  const entregaC = reaisParaCentavos(entrega) ?? 0;
+  const lucro = total - taxa - custo - entregaC;
 
   function registrar() {
     setMensagem(undefined);
@@ -55,12 +57,14 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
         canalId,
         dataLocal: outroHorario ? dataLocal : "",
         desconto,
+        entrega,
         observacao,
         itens: carrinho.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, preco: i.preco })),
       });
       if (r.erro) return setMensagem({ tipo: "erro", texto: r.erro });
       setCarrinho([]);
       setDesconto("");
+      setEntrega("");
       setObservacao("");
       setMensagem({ tipo: "ok", texto: `Pedido de ${formatarMoeda(total)} registrado.` });
     });
@@ -87,7 +91,7 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
               key={c.id}
               className={cn(
                 "cursor-pointer rounded-full border px-4 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emerald-600",
-                c.id === canalId ? "border-emerald-600 bg-emerald-600 text-white" : "border-zinc-300 bg-white text-zinc-800",
+                c.id === canalId ? "border-emerald-600 bg-emerald-600 text-white" : "border-zinc-300 bg-cartao text-zinc-800",
               )}
             >
               <input type="radio" name="canal" value={c.id} checked={c.id === canalId} onChange={() => setCanalId(c.id)} className="sr-only" />
@@ -142,12 +146,17 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
         </ul>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="desconto">Desconto (R$)</Label>
           <Input id="desconto" inputMode="decimal" value={desconto} onChange={(e) => setDesconto(e.target.value)} placeholder="0,00" />
         </div>
         <div className="space-y-1.5">
+          <Label htmlFor="entrega">Custo de entrega (R$)</Label>
+          <Input id="entrega" inputMode="decimal" value={entrega} onChange={(e) => setEntrega(e.target.value)} placeholder="0,00" aria-describedby="entrega-ajuda" />
+          <p id="entrega-ajuda" className="text-xs text-zinc-500">O que você paga ao motoboy</p>
+        </div>
+        <div className="col-span-2 space-y-1.5 sm:col-span-1">
           <Label htmlFor="observacao">Observação</Label>
           <Input id="observacao" value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={200} placeholder="Opcional" />
         </div>
@@ -171,6 +180,12 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
           <dd className="text-right text-zinc-700">− {formatarMoeda(taxa)}</dd>
           <dt className="text-zinc-600">Custo dos produtos</dt>
           <dd className="text-right text-zinc-700">− {formatarMoeda(custo)}</dd>
+          {entregaC > 0 && (
+            <>
+              <dt className="text-zinc-600">Entrega</dt>
+              <dd className="text-right text-zinc-700">− {formatarMoeda(entregaC)}</dd>
+            </>
+          )}
           <dt className="font-medium">Lucro do pedido</dt>
           <dd className={cn("text-right font-semibold", lucro < 0 ? "text-red-700" : "text-emerald-700")}>{formatarMoeda(lucro)}</dd>
         </dl>

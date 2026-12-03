@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "fantasma" };
 
 const estilos = {
-  primario: "bg-emerald-600 text-white hover:bg-emerald-700",
-  secundario: "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50",
+  primario: "bg-emerald-600 text-white hover:bg-marca-escura",
+  secundario: "border border-zinc-300 bg-cartao text-zinc-900 hover:bg-zinc-50",
   fantasma: "text-zinc-700 hover:bg-zinc-100",
 };
 

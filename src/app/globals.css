@@ -1,9 +1,56 @@
 @import "tailwindcss";
 
+/* Modo noturno: a classe "dark" no <html> troca as cores. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-cartao: #ffffff;
+  --color-marca-escura: #047857;
+}
+
+/*
+ * No escuro, a escala de cinza é invertida e os tons claros de verde, vermelho e amarelo
+ * viram fundos escuros. Assim as telas não precisam de uma classe "dark:" em cada elemento.
+ */
+.dark {
+  color-scheme: dark;
+  --color-cartao: #18181b;
+  --color-marca-escura: #047857;
+
+  --color-zinc-50: #0c0c0e;
+  --color-zinc-100: #27272a;
+  --color-zinc-200: #34343a;
+  --color-zinc-300: #46464e;
+  --color-zinc-400: #71717a;
+  --color-zinc-500: #9b9ba5;
+  --color-zinc-600: #b0b0b9;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-800: #e4e4e7;
+  --color-zinc-900: #f4f4f5;
+  --color-zinc-950: #fafafa;
+
+  --color-emerald-50: #06281d;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #34d399;
+  --color-emerald-800: #6ee7b7;
+
+  --color-red-50: #3a1212;
+  --color-red-200: #7f1d1d;
+  --color-red-300: #991b1b;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-amber-50: #33260a;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
 }
 
 body {
-  background: #fafafa;
+  background: var(--color-zinc-50);
+  color: var(--color-zinc-900);
 }

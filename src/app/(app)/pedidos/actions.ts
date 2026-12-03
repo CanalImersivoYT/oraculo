@@ -14,6 +14,7 @@ const esquema = z.object({
     .regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, "Data e hora inválidas.")
     .optional(),
   desconto: z.string().max(20),
+  entrega: z.string().max(20).optional(),
   observacao: z.string().trim().max(200, "Observação muito longa."),
   itens: z
     .array(
@@ -34,6 +35,8 @@ export async function registrarPedido(dados: DadosPedido): Promise<ResultadoPedi
   if (!v.success) return { erro: v.error.issues[0].message };
   const desconto = v.data.desconto.trim() === "" ? 0 : reaisParaCentavos(v.data.desconto);
   if (desconto === null) return { erro: "Desconto inválido. Use o formato 5,00." };
+  const entrega = !v.data.entrega || v.data.entrega.trim() === "" ? 0 : reaisParaCentavos(v.data.entrega);
+  if (entrega === null) return { erro: "Custo de entrega inválido. Use o formato 6,00." };
 
   const itens = [];
   for (const i of v.data.itens) {
@@ -53,6 +56,7 @@ export async function registrarPedido(dados: DadosPedido): Promise<ResultadoPedi
     p_desconto_centavos: desconto,
     p_observacao: v.data.observacao,
     p_itens: itens,
+    p_entrega_centavos: entrega,
   });
   if (error) return { erro: "Não foi possível registrar o pedido. Tente de novo." };
   refresh();

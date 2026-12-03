@@ -51,7 +51,7 @@ export function FormIngrediente({ inicial }: Props) {
               id="unidade"
               name="unidade"
               defaultValue={v?.unidade ?? "kg"}
-              className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base"
+              className="h-11 w-full rounded-lg border border-zinc-300 bg-cartao px-3 text-base"
             >
               {UNIDADES_COMPRA.map((u) => (
                 <option key={u.valor} value={u.valor}>{u.rotulo}</option>

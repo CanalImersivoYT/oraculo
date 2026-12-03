@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"pedidos": {
                   Row: {
-                    "canal_id": string,"criado_em": string,"custo_centavos": number,"data_hora": string,"desconto_centavos": number,"id": string,"negocio_id": string,"observacao": string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
+                    "canal_id": string,"criado_em": string,"custo_centavos": number,"data_hora": string,"desconto_centavos": number,"entrega_centavos": number,"id": string,"negocio_id": string,"observacao": string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "canal_id": string,"criado_em"?: string,"custo_centavos": number,"data_hora"?: string,"desconto_centavos"?: number,"id"?: string,"negocio_id": string,"observacao"?: string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
+                    "canal_id": string,"criado_em"?: string,"custo_centavos": number,"data_hora"?: string,"desconto_centavos"?: number,"entrega_centavos"?: number,"id"?: string,"negocio_id": string,"observacao"?: string | null,"subtotal_centavos": number,"taxa_canal_centavos": number,"total_centavos": number
                   }
                   Update: {
-                    "canal_id"?: string,"criado_em"?: string,"custo_centavos"?: number,"data_hora"?: string,"desconto_centavos"?: number,"id"?: string,"negocio_id"?: string,"observacao"?: string | null,"subtotal_centavos"?: number,"taxa_canal_centavos"?: number,"total_centavos"?: number
+                    "canal_id"?: string,"criado_em"?: string,"custo_centavos"?: number,"data_hora"?: string,"desconto_centavos"?: number,"entrega_centavos"?: number,"id"?: string,"negocio_id"?: string,"observacao"?: string | null,"subtotal_centavos"?: number,"taxa_canal_centavos"?: number,"total_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -234,7 +234,7 @@ isOneToOne: false
 { Args: { "p_fim": string,"p_inicio": string,"p_negocio_id": string }; Returns: Json
                            },
 "registrar_pedido":
-{ Args: { "p_canal_id": string,"p_data_local": string,"p_desconto_centavos": number,"p_itens": Json,"p_negocio_id": string,"p_observacao": string }; Returns: string
+{ Args: { "p_canal_id": string,"p_data_local": string,"p_desconto_centavos": number,"p_entrega_centavos"?: number,"p_itens": Json,"p_negocio_id": string,"p_observacao": string }; Returns: string
                            },
 "salvar_produto":
 { Args: { "p_categoria": string,"p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_preco_centavos": number }; Returns: string

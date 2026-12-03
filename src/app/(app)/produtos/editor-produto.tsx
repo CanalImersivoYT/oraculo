@@ -94,7 +94,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
                     aria-label={`Ingrediente ${idx + 1}`}
                     value={l.ingredienteId}
                     onChange={(e) => atualizar(l.chave, "ingredienteId", e.target.value)}
-                    className="h-11 min-w-0 rounded-lg border border-zinc-300 bg-white px-2 text-base"
+                    className="h-11 min-w-0 rounded-lg border border-zinc-300 bg-cartao px-2 text-base"
                   >
                     <option value="">Escolha...</option>
                     {ingredientes.map((i) => (

@@ -37,7 +37,7 @@ async function ListaProdutos() {
         );
         return (
           <li key={p.id}>
-            <Link href={`/produtos/${p.id}`} className="block rounded-xl border border-zinc-200 bg-white p-4 shadow-sm hover:border-emerald-300">
+            <Link href={`/produtos/${p.id}`} className="block rounded-xl border border-zinc-200 bg-cartao p-4 shadow-sm hover:border-emerald-300">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{p.nome}</p>
@@ -76,7 +76,7 @@ export default function PaginaProdutos() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Produtos</h1>
-        <Link href="/produtos/novo" className="inline-flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700">
+        <Link href="/produtos/novo" className="inline-flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-marca-escura">
           + Novo produto
         </Link>
       </div>

@@ -10,13 +10,14 @@ import { agruparDias, calcularPeriodo, type TipoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
 import { BotaoExemplo } from "./botao-exemplo";
 import { GraficoFaturamento } from "./grafico";
+import { GraficoRosca } from "./rosca";
 
 export const metadata = { title: "Painel | Oráculo" };
 
 type DadosPainel = {
-  pedidos: number; faturamento: number; taxas: number; custo: number; descontos: number;
+  pedidos: number; faturamento: number; taxas: number; custo: number; descontos: number; entrega: number;
   ranking: { nome: string; quantidade: number; receita: number; lucro: number }[];
-  canais: { nome: string; pedidos: number; faturamento: number; taxas: number }[];
+  canais: { nome: string; pedidos: number; faturamento: number; taxas: number; entrega: number }[];
   dias: { dia: string; faturamento: number; lucro_bruto: number; pedidos: number }[];
 };
 
@@ -26,6 +27,9 @@ const TIPOS: { valor: TipoPeriodo; rotulo: string }[] = [
   { valor: "mes", rotulo: "Mês" },
   { valor: "ano", rotulo: "Ano" },
 ];
+// Cores vivas: cada tipo de gasto tem sempre a mesma cor em todos os gráficos.
+const COR = { custo: "#f97316", taxas: "#8b5cf6", entrega: "#0ea5e9", fixas: "#ec4899", variaveis: "#eab308", lucro: "#10b981" };
+const PALETA = ["#6366f1", "#f43f5e", "#14b8a6", "#f59e0b", "#a855f7", "#06b6d4", "#84cc16", "#ef4444", "#3b82f6", "#d946ef", "#22c55e"];
 const maiuscula = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
 
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["searchParams"] }) {
@@ -49,7 +53,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
     }),
     supabase
       .from("despesas")
-      .select("tipo, valor_centavos, data, fim")
+      .select("tipo, categoria, valor_centavos, data, fim")
       .eq("negocio_id", negocio.id)
       .lt("data", periodo.fim)
       .or(`tipo.eq.fixa,data.gte.${periodo.inicio}`),
@@ -57,11 +61,11 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
   ]);
   const d = painel.data as unknown as DadosPainel;
   const despesas = despesasNoPeriodo(
-    (desp.data ?? []).map((x): Despesa => ({ tipo: x.tipo as Despesa["tipo"], valorCentavos: x.valor_centavos, data: x.data, fim: x.fim })),
+    (desp.data ?? []).map((x): Despesa => ({ tipo: x.tipo as Despesa["tipo"], valorCentavos: x.valor_centavos, data: x.data, fim: x.fim, categoria: x.categoria })),
     periodo.inicio,
     fimDespesas,
   );
-  const lucroBruto = d.faturamento - d.taxas - d.custo;
+  const lucroBruto = d.faturamento - d.taxas - d.custo - d.entrega;
   const lucroLiquido = lucroBruto - despesas.total;
   const ticket = d.pedidos ? Math.round(d.faturamento / d.pedidos) : 0;
   const pontos = agruparDias(d.dias, periodo.grupos, ["faturamento", "lucro_bruto", "pedidos"]);
@@ -74,7 +78,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         <nav aria-label="Período" className="grid grid-cols-4 rounded-lg bg-zinc-100 p-1 text-sm">
           {TIPOS.map((t) => (
             <Link key={t.valor} href={link(t.valor, ref)} aria-current={t.valor === tipo ? "page" : undefined}
-              className={cn("rounded-md px-4 py-1.5 text-center", t.valor === tipo ? "bg-white font-medium shadow-sm" : "text-zinc-600")}>
+              className={cn("rounded-md px-4 py-1.5 text-center", t.valor === tipo ? "bg-cartao font-medium shadow-sm" : "text-zinc-600")}>
               {t.rotulo}
             </Link>
           ))}
@@ -112,7 +116,36 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         <Card className="col-span-2 lg:col-span-1"><p className="text-sm text-zinc-600">Ticket médio</p><p className="text-xl font-bold sm:text-2xl">{formatarMoeda(ticket)}</p></Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+        {/* Para onde vai o dinheiro */}
+        <Card>
+          <h2 className="font-semibold">Para onde vai o dinheiro das vendas</h2>
+          <p className="mb-4 text-xs text-zinc-500">Cada parte em % do faturamento. Passe o mouse ou toque para ver os valores.</p>
+          {d.faturamento > 0 || despesas.total > 0 ? (
+            <>
+              <GraficoRosca
+                titulo="Divisão do faturamento entre custos, taxas, despesas e lucro"
+                base={d.faturamento > 0 ? d.faturamento : undefined}
+                rotuloCentro="Faturamento"
+                centro={formatarMoeda(d.faturamento)}
+                fatias={[
+                  { rotulo: "Custo dos produtos", valor: d.custo, cor: COR.custo, dica: "Ingredientes gastos nos lanches vendidos" },
+                  { rotulo: "Taxas dos canais", valor: d.taxas, cor: COR.taxas, dica: "iFood e outros canais" },
+                  { rotulo: "Entregas (frete)", valor: d.entrega, cor: COR.entrega, dica: "O que você pagou aos motoboys" },
+                  { rotulo: "Despesas fixas", valor: despesas.fixas, cor: COR.fixas },
+                  { rotulo: "Despesas variáveis", valor: despesas.variaveis, cor: COR.variaveis },
+                  { rotulo: "Lucro líquido", valor: Math.max(lucroLiquido, 0), cor: COR.lucro, dica: "O que sobrou" },
+                ]}
+              />
+              {lucroLiquido < 0 && (
+                <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+                  Os gastos passaram o faturamento em {formatarMoeda(-lucroLiquido)}: por isso não há fatia de lucro.
+                </p>
+              )}
+            </>
+          ) : <p className="py-10 text-center text-sm text-zinc-500">Sem vendas nem despesas neste período.</p>}
+        </Card>
+
         {/* Conta do lucro */}
         <Card>
           <h2 className="mb-3 font-semibold">De onde vem o lucro</h2>
@@ -121,6 +154,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
               ["Faturamento", d.faturamento, ""],
               ["Taxas dos canais", -d.taxas, ""],
               ["Custo dos produtos", -d.custo, ""],
+              ...(d.entrega > 0 ? [["Entregas (frete)", -d.entrega, ""]] : []),
               ["Lucro bruto", lucroBruto, "font-semibold border-t border-zinc-100 pt-1.5"],
               [`Despesas fixas${tipo === "dia" || tipo === "semana" || emAndamento ? " (proporcional)" : ""}`, -despesas.fixas, ""],
               ["Despesas variáveis", -despesas.variaveis, ""],
@@ -139,17 +173,45 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
           )}
           {d.descontos > 0 && <p className="mt-2 text-xs text-zinc-500">Você deu {formatarMoeda(d.descontos)} em descontos.</p>}
         </Card>
+      </div>
 
-        {/* Gráfico */}
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         {periodo.grupos.length > 0 && (
           <Card>
             <h2 className="mb-2 font-semibold">Faturamento por {tipo === "ano" ? "mês" : "dia"}</h2>
             {d.pedidos ? <GraficoFaturamento pontos={pontos} /> : <p className="py-10 text-center text-sm text-zinc-500">Sem pedidos neste período.</p>}
           </Card>
         )}
+        <Card>
+          <h2 className="mb-4 font-semibold">Vendas por canal</h2>
+          {d.canais.length === 0 ? <p className="py-6 text-center text-sm text-zinc-500">Sem vendas neste período.</p> : (
+            <GraficoRosca
+              titulo="Faturamento por canal de venda"
+              rotuloCentro="Faturamento"
+              centro={formatarMoeda(d.faturamento)}
+              fatias={d.canais.map((c, i) => ({
+                rotulo: c.nome,
+                detalhe: `${c.pedidos} pedido${c.pedidos === 1 ? "" : "s"}${c.taxas > 0 ? ` · taxas ${formatarMoeda(c.taxas)}` : ""}`,
+                valor: c.faturamento,
+                cor: PALETA[(i + 2) % PALETA.length],
+              }))}
+            />
+          )}
+        </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+        <Card>
+          <h2 className="mb-4 font-semibold">Despesas por categoria</h2>
+          {despesas.porCategoria.length === 0 ? <p className="py-6 text-center text-sm text-zinc-500">Sem despesas neste período.</p> : (
+            <GraficoRosca
+              titulo="Despesas por categoria"
+              rotuloCentro="Despesas"
+              centro={formatarMoeda(despesas.total)}
+              fatias={despesas.porCategoria.map((c, i) => ({ rotulo: c.categoria, valor: c.valor, cor: PALETA[i % PALETA.length] }))}
+            />
+          )}
+        </Card>
         <Card semEspaco>
           <h2 className="px-5 pt-4 pb-2 font-semibold">Mais vendidos</h2>
           {d.ranking.length === 0 ? <p className="px-5 pb-4 text-sm text-zinc-500">Sem vendas neste período.</p> : (
@@ -174,23 +236,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
               </tbody>
             </table>
           )}
-          <p className="px-5 pt-2 pb-4 text-xs text-zinc-500">Lucro do produto já desconta custo, taxa do canal e desconto.</p>
-        </Card>
-        <Card semEspaco>
-          <h2 className="px-5 pt-4 pb-2 font-semibold">Por canal</h2>
-          {d.canais.length === 0 ? <p className="px-5 pb-4 text-sm text-zinc-500">Sem vendas neste período.</p> : (
-            <ul className="divide-y divide-zinc-100 pb-2 text-sm">
-              {d.canais.map((c) => (
-                <li key={c.nome} className="flex justify-between gap-3 px-5 py-2">
-                  <span>{c.nome} <span className="text-zinc-500">· {c.pedidos} pedido{c.pedidos === 1 ? "" : "s"}</span></span>
-                  <span className="text-right">
-                    {formatarMoeda(c.faturamento)}
-                    {c.taxas > 0 && <span className="block text-xs text-zinc-500">taxas {formatarMoeda(c.taxas)}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <p className="px-5 pt-2 pb-4 text-xs text-zinc-500">Lucro do produto já desconta custo, taxa do canal, entrega e desconto.</p>
         </Card>
       </div>
     </div>

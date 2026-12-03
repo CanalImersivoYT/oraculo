@@ -57,7 +57,7 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
 
   const { data: pedidos } = await supabase
     .from("pedidos")
-    .select("id, data_hora, total_centavos, taxa_canal_centavos, custo_centavos, desconto_centavos, observacao, canais(nome), pedido_itens(nome_produto, quantidade)")
+    .select("id, data_hora, total_centavos, taxa_canal_centavos, custo_centavos, desconto_centavos, entrega_centavos, observacao, canais(nome), pedido_itens(nome_produto, quantidade)")
     .eq("negocio_id", negocio.id)
     .gte("data_hora", inicio)
     .lt("data_hora", fim)
@@ -65,7 +65,7 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
 
   const lista = pedidos ?? [];
   const faturamento = lista.reduce((s, p) => s + p.total_centavos, 0);
-  const lucro = lista.reduce((s, p) => s + p.total_centavos - p.taxa_canal_centavos - p.custo_centavos, 0);
+  const lucro = lista.reduce((s, p) => s + p.total_centavos - p.taxa_canal_centavos - p.custo_centavos - p.entrega_centavos, 0);
 
   return (
     <div className="space-y-3">
@@ -100,13 +100,13 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
         <Card semEspaco>
           <ul className="divide-y divide-zinc-100" aria-label="Pedidos do dia">
             {lista.map((p) => {
-              const l = p.total_centavos - p.taxa_canal_centavos - p.custo_centavos;
+              const l = p.total_centavos - p.taxa_canal_centavos - p.custo_centavos - p.entrega_centavos;
               return (
                 <li key={p.id} className="flex items-start gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm">
                       <span className="font-medium">{formatarHora(p.data_hora, negocio.fuso)}</span>
-                      <span className="text-zinc-500"> · {p.canais?.nome}</span>
+                      <span className="text-zinc-500"> · {p.canais?.nome}{p.entrega_centavos > 0 ? ` · entrega ${formatarMoeda(p.entrega_centavos)}` : ""}</span>
                     </p>
                     <p className="truncate text-xs text-zinc-600">
                       {p.pedido_itens.map((i) => `${i.quantidade}x ${i.nome_produto}`).join(", ")}

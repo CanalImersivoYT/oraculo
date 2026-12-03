@@ -24,9 +24,9 @@ export function GraficoFaturamento({ pontos }: { pontos: Ponto[] }) {
     <div className="relative">
       <svg viewBox={`0 0 ${largura} ${ALTURA}`} className="h-auto w-full" role="img" aria-label="Faturamento ao longo do período" onMouseLeave={() => setAtivo(null)}>
         {[0.5, 1].map((f) => (
-          <line key={f} x1={MARGEM.esq} x2={largura - MARGEM.dir} y1={MARGEM.topo + altUtil * (1 - f)} y2={MARGEM.topo + altUtil * (1 - f)} stroke="#e4e4e7" strokeDasharray="3 3" />
+          <line key={f} x1={MARGEM.esq} x2={largura - MARGEM.dir} y1={MARGEM.topo + altUtil * (1 - f)} y2={MARGEM.topo + altUtil * (1 - f)} stroke="var(--color-zinc-200)" strokeDasharray="3 3" />
         ))}
-        <line x1={MARGEM.esq} x2={largura - MARGEM.dir} y1={MARGEM.topo + altUtil} y2={MARGEM.topo + altUtil} stroke="#a1a1aa" />
+        <line x1={MARGEM.esq} x2={largura - MARGEM.dir} y1={MARGEM.topo + altUtil} y2={MARGEM.topo + altUtil} stroke="var(--color-zinc-400)" />
         {pontos.map((pt, i) => {
           const h = (pt.faturamento / max) * altUtil;
           const x = MARGEM.esq + i * passo + (passo - barra) / 2;
@@ -38,12 +38,12 @@ export function GraficoFaturamento({ pontos }: { pontos: Ponto[] }) {
               {h > 0 && (
                 <path
                   d={`M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + barra - r} Q${x + barra},${y} ${x + barra},${y + r} V${y + h} Z`}
-                  fill="#059669"
+                  fill="var(--color-emerald-600)"
                   opacity={ativo === null || ativo === i ? 1 : 0.45}
                 />
               )}
               {(i % cadaRotulo === 0 || pontos.length <= 16) && (
-                <text x={MARGEM.esq + i * passo + passo / 2} y={ALTURA - 6} textAnchor="middle" fontSize="15" fill="#71717a">{pt.rotulo}</text>
+                <text x={MARGEM.esq + i * passo + passo / 2} y={ALTURA - 6} textAnchor="middle" fontSize="15" fill="var(--color-zinc-500)">{pt.rotulo}</text>
               )}
             </g>
           );
@@ -52,7 +52,7 @@ export function GraficoFaturamento({ pontos }: { pontos: Ponto[] }) {
       {p && (
         <div
           role="status"
-          className="pointer-events-none absolute top-0 rounded-lg whitespace-nowrap border border-zinc-200 bg-white px-3 py-2 text-xs shadow-md"
+          className="pointer-events-none absolute top-0 rounded-lg whitespace-nowrap border border-zinc-200 bg-cartao px-3 py-2 text-xs shadow-md"
           style={{ left: `clamp(0px, calc(${((ativo! + 0.5) / pontos.length) * 100}% - 85px), calc(100% - 170px))`, width: 170 }}
         >
           <p className="font-semibold text-zinc-900">{p.rotulo}</p>

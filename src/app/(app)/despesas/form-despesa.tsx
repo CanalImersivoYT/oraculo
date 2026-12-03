@@ -32,7 +32,7 @@ export function FormDespesa({ inicial, hoje }: Props) {
               key={valor}
               className={cn(
                 "cursor-pointer rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emerald-600",
-                tipo === valor ? "border-emerald-600 bg-emerald-50" : "border-zinc-300 bg-white",
+                tipo === valor ? "border-emerald-600 bg-emerald-50" : "border-zinc-300 bg-cartao",
               )}
             >
               <input type="radio" name="tipo-escolha" value={valor} checked={tipo === valor} onChange={() => setTipo(valor)} className="sr-only" />
@@ -55,7 +55,7 @@ export function FormDespesa({ inicial, hoje }: Props) {
         <div className="space-y-1.5">
           <Label htmlFor="categoria">Categoria</Label>
           <select id="categoria" name="categoria" defaultValue={estado.ok ? "Outros" : (v?.categoria ?? "Outros")}
-            className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-2 text-base">
+            className="h-11 w-full rounded-lg border border-zinc-300 bg-cartao px-2 text-base">
             {CATEGORIAS.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>

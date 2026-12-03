@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SCRIPT_TEMA } from "@/components/chave-tema";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,8 +11,11 @@ export const viewport: Viewport = { themeColor: "#059669" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
-      <body className="min-h-full text-zinc-900">{children}</body>
+    <html lang="pt-BR" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }
