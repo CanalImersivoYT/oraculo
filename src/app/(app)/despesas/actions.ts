@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { reaisParaCentavos } from "@/lib/calculos";
@@ -45,8 +45,8 @@ export async function salvarDespesa(_: EstadoDespesa, form: FormData): Promise<E
     if (error.code === "23514") return falha("O mês de início não pode ser depois do mês em que ela foi encerrada.");
     return falha("Não foi possível salvar. Tente de novo.");
   }
+  revalidatePath("/", "layout");
   if (v.data.id) redirect(`/despesas?mes=${data.slice(0, 7)}`);
-  refresh();
   return { ok: `${v.data.descricao} salva.`, valores: { tipo: v.data.tipo, data: v.data.data ?? "", mesInicio: v.data.mesInicio ?? "" } };
 }
 
@@ -57,7 +57,7 @@ export async function encerrarDespesa(form: FormData) {
   if (!id.success || !mes.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("despesas").update({ fim: `${mes.data}-01` }).eq("id", id.data).eq("negocio_id", negocio.id).eq("tipo", "fixa");
-  refresh();
+  revalidatePath("/", "layout");
 }
 
 export async function reativarDespesa(form: FormData) {
@@ -65,6 +65,7 @@ export async function reativarDespesa(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("despesas").update({ fim: null }).eq("id", id.data).eq("negocio_id", negocio.id);
+  revalidatePath("/", "layout");
   redirect(`/despesas/${id.data}`);
 }
 
@@ -73,5 +74,6 @@ export async function excluirDespesa(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("despesas").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  revalidatePath("/", "layout");
   redirect("/despesas");
 }

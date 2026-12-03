@@ -22,7 +22,11 @@ const novaLinha = (ingredienteId = "", quantidade = ""): Linha => ({ chave: prox
 const formatarMargem = (m: number) => `${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
 export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }: Props) {
-  const [ingredientes, setIngredientes] = useState(insumosIniciais);
+  // Insumos criados nesta tela pela janela; o resto vem sempre atualizado do servidor.
+  const [criados, setCriados] = useState<IngredienteOpcao[]>([]);
+  const ingredientes = [...insumosIniciais, ...criados.filter((c) => !insumosIniciais.some((i) => i.id === c.id))].sort((a, b) =>
+    a.nome.localeCompare(b.nome),
+  );
   const [modo, setModo] = useState<"ficha" | "rapido">(inicial && inicial.itens.length === 0 && inicial.custoManual ? "rapido" : "ficha");
   const [custoManual, setCustoManual] = useState(inicial?.custoManual ?? "");
   const [nome, setNome] = useState(inicial?.nome ?? "");
@@ -58,7 +62,7 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
   const lucroCentavos = reaisParaCentavos(lucroDesejado);
 
   function usarInsumoNovo(novo: InsumoCriado) {
-    setIngredientes((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setCriados((cs) => [...cs, novo]);
     setLinhas((ls) => {
       const alvo = ls.find((l) => l.chave === janelaPara) ?? ls.find((l) => !l.ingredienteId);
       return alvo ? ls.map((l) => (l.chave === alvo.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];

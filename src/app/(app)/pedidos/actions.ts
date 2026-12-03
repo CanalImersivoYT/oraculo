@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { reaisParaCentavos } from "@/lib/calculos";
 import { obterNegocio } from "@/lib/negocio";
@@ -59,7 +59,7 @@ export async function registrarPedido(dados: DadosPedido): Promise<ResultadoPedi
     p_entrega_centavos: entrega,
   });
   if (error) return { erro: "Não foi possível registrar o pedido. Tente de novo." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -68,5 +68,5 @@ export async function excluirPedido(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("pedidos").delete().eq("id", id.data).eq("negocio_id", negocio.id);
-  refresh();
+  revalidatePath("/", "layout");
 }

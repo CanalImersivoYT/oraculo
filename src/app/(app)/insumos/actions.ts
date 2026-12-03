@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { lerQuantidade, paraUnidadeBase, reaisParaCentavos } from "@/lib/calculos";
@@ -55,8 +55,8 @@ export async function salvarIngrediente(_: EstadoIngrediente, form: FormData): P
       p_itens: [{ ingrediente_id: salvo.id, quantidade: base.quantidade, preco_centavos: preco }],
     });
   }
+  revalidatePath("/", "layout");
   if (dados.data.id) redirect("/insumos");
-  refresh();
   return { ok: `${dados.data.nome} salvo.` };
 }
 
@@ -65,6 +65,7 @@ export async function excluirIngrediente(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  revalidatePath("/", "layout");
   if (error?.code === "23503") redirect(`/insumos/${id.data}?erro=em-uso`);
   redirect("/insumos");
 }
@@ -104,6 +105,6 @@ export async function removerDaLista(id: string): Promise<{ erro?: string }> {
   const { error } = await supabase.from("ingredientes").delete().eq("id", v.data).eq("negocio_id", negocio.id);
   if (error?.code === "23503") return { erro: "Está em algum produto ou receita base. Tire de lá antes." };
   if (error) return { erro: "Não foi possível remover. Tente de novo." };
-  refresh();
+  revalidatePath("/", "layout");
   return {};
 }

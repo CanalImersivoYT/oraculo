@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -37,6 +38,7 @@ export async function entrar(_: EstadoForm, form: FormData): Promise<EstadoForm>
     if (error.code === "email_not_confirmed") return { erro: "Confirme seu e-mail antes de entrar.", valores: valoresSemSenha(form) };
     return { erro: "E-mail ou senha incorretos.", valores: valoresSemSenha(form) };
   }
+  revalidatePath("/", "layout");
   redirect("/painel");
 }
 
@@ -59,12 +61,14 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
     return { erro: "Não foi possível criar a conta. Tente de novo.", valores: valoresSemSenha(form) };
   }
   if (!data.session) return { aviso: "Conta criada! Enviamos um link para seu e-mail. Clique nele para entrar." };
+  revalidatePath("/", "layout");
   redirect("/painel");
 }
 
 export async function sair() {
   const supabase = await criarClienteServidor();
   await supabase.auth.signOut();
+  revalidatePath("/", "layout");
   redirect("/entrar");
 }
 
@@ -94,5 +98,6 @@ export async function definirNovaSenha(_: EstadoForm, form: FormData): Promise<E
     if (error.code === "same_password") return { erro: "Use uma senha diferente da anterior." };
     return { erro: "Não foi possível trocar a senha. Peça um novo link." };
   }
+  revalidatePath("/", "layout");
   redirect("/painel");
 }

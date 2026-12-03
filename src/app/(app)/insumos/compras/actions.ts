@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { lerQuantidade, paraUnidadeBase, reaisParaCentavos } from "@/lib/calculos";
 import { obterNegocio } from "@/lib/negocio";
@@ -52,7 +52,7 @@ export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: stri
     p_itens: itens,
   });
   if (error) return { erro: "Não foi possível registrar a compra. Tente de novo." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -61,5 +61,5 @@ export async function excluirCompra(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.rpc("excluir_compra", { p_negocio_id: negocio.id, p_compra_id: id.data });
-  refresh();
+  revalidatePath("/", "layout");
 }

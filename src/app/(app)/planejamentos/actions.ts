@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { obterNegocio } from "@/lib/negocio";
 
@@ -16,7 +16,7 @@ export async function adicionarNota(form: FormData): Promise<{ erro?: string }> 
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.from("agenda").insert({ negocio_id: negocio.id, ...v.data });
   if (error) return { erro: "Não foi possível salvar. Tente de novo." };
-  refresh();
+  revalidatePath("/", "layout");
   return {};
 }
 
@@ -25,7 +25,7 @@ export async function marcarFeito(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("agenda").update({ feito: form.get("feito") === "1" }).eq("id", id.data).eq("negocio_id", negocio.id);
-  refresh();
+  revalidatePath("/", "layout");
 }
 
 export async function excluirNota(form: FormData) {
@@ -33,5 +33,5 @@ export async function excluirNota(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("agenda").delete().eq("id", id.data).eq("negocio_id", negocio.id);
-  refresh();
+  revalidatePath("/", "layout");
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { reaisParaCentavos } from "@/lib/calculos";
@@ -47,6 +48,7 @@ export async function salvarProduto(dados: DadosProduto): Promise<EstadoProduto>
     if (error.code === "23505") return { erro: "Já existe um produto com esse nome." };
     return { erro: "Não foi possível salvar. Tente de novo." };
   }
+  revalidatePath("/", "layout");
   redirect("/produtos");
 }
 
@@ -55,5 +57,6 @@ export async function excluirProduto(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("produtos").delete().eq("id", id.data).eq("negocio_id", negocio.id);
+  revalidatePath("/", "layout");
   redirect("/produtos");
 }

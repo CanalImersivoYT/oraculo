@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { lerQuantidade, paraUnidadeBase } from "@/lib/calculos";
@@ -34,8 +34,8 @@ export async function salvarPreparo(dados: z.input<typeof esquema>): Promise<{ e
     if (error.code === "23505") return { erro: "Já existe um insumo ou receita com esse nome." };
     return { erro: "Não foi possível salvar. Tente de novo." };
   }
+  revalidatePath("/", "layout");
   if (v.data.id) redirect("/insumos/preparos");
-  refresh();
   return { ok: `${v.data.nome} salva.` };
 }
 
@@ -44,6 +44,7 @@ export async function excluirPreparo(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id).eq("eh_preparo", true);
+  revalidatePath("/", "layout");
   if (error?.code === "23503") redirect(`/insumos/preparos/${id.data}?erro=em-uso`);
   redirect("/insumos/preparos");
 }

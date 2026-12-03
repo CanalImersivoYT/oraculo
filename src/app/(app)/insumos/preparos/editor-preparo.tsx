@@ -17,7 +17,8 @@ let proxima = 1;
 const novaLinha = (ingredienteId = "", quantidade = ""): Linha => ({ chave: proxima++, ingredienteId, quantidade });
 
 export function EditorPreparo({ insumos: iniciais, inicial }: { insumos: InsumoOpcao[]; inicial?: Inicial }) {
-  const [insumos, setInsumos] = useState(iniciais);
+  const [criados, setCriados] = useState<InsumoOpcao[]>([]);
+  const insumos = [...iniciais, ...criados.filter((c) => !iniciais.some((i) => i.id === c.id))].sort((a, b) => a.nome.localeCompare(b.nome));
   const [nome, setNome] = useState(inicial?.nome ?? "");
   const [rendimento, setRendimento] = useState(inicial?.rendimento ?? "");
   const [unidade, setUnidade] = useState<UnidadeCompra>(inicial?.unidade ?? "kg");
@@ -99,7 +100,7 @@ export function EditorPreparo({ insumos: iniciais, inicial }: { insumos: InsumoO
           aberta={janelaPara !== null}
           aoFechar={() => setJanelaPara(null)}
           aoCriar={(novo) => {
-            setInsumos((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
+            setCriados((cs) => [...cs, novo]);
             setLinhas((ls) => {
               const alvo = ls.find((l) => l.chave === janelaPara) ?? ls.find((l) => !l.ingredienteId);
               return alvo ? ls.map((l) => (l.chave === alvo.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];

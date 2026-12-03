@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { reaisParaCentavos } from "@/lib/calculos";
 import { obterNegocio } from "@/lib/negocio";
@@ -13,7 +13,7 @@ export async function salvarNegocio(_: Estado, form: FormData): Promise<Estado> 
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.from("negocios").update({ nome: nome.data }).eq("id", negocio.id);
   if (error) return { erro: "Não foi possível salvar." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: "Nome salvo." };
 }
 
@@ -38,7 +38,7 @@ export async function salvarCanal(_: Estado, form: FormData): Promise<Estado> {
     ? await supabase.from("canais").update(linha).eq("id", v.data.id).eq("negocio_id", negocio.id)
     : await supabase.from("canais").insert({ ...linha, negocio_id: negocio.id });
   if (error) return { erro: "Não foi possível salvar o canal." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: `${v.data.nome} salvo.` };
 }
 
@@ -48,7 +48,7 @@ export async function alternarCanal(form: FormData) {
   const ativo = form.get("ativo") === "true";
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("canais").update({ ativo }).eq("id", id.data).eq("negocio_id", negocio.id);
-  refresh();
+  revalidatePath("/", "layout");
 }
 
 /** Apaga pedidos, produtos, ingredientes e despesas. Exige digitar APAGAR. */
@@ -57,7 +57,7 @@ export async function apagarTudo(_: Estado, form: FormData): Promise<Estado> {
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.rpc("apagar_dados", { p_negocio_id: negocio.id });
   if (error) return { erro: "Não foi possível apagar. Tente de novo." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: "Tudo apagado. Sua conta e seus canais continuam." };
 }
 
@@ -65,6 +65,6 @@ export async function carregarExemplo(): Promise<Estado> {
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.rpc("carregar_exemplo", { p_negocio_id: negocio.id });
   if (error) return { erro: error.message.includes("já tem") ? "Os dados de exemplo só podem ser carregados numa conta sem produtos." : "Não foi possível carregar o exemplo." };
-  refresh();
+  revalidatePath("/", "layout");
   return { ok: "Exemplo carregado." };
 }
