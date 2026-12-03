@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,7 @@ async function Conteudo() {
         </Card>
         <Card className="space-y-3 border-red-200">
           <h2 className="font-semibold text-red-800">Começar do zero</h2>
-          <p className="text-sm text-zinc-600">Apaga pedidos, produtos, ingredientes, compras, despesas e agenda. Útil depois de testar com os dados de exemplo. Não dá para desfazer.</p>
+          <p className="text-sm text-zinc-600">Apaga pedidos, produtos, insumos, compras, despesas e planejamentos. Útil depois de testar com os dados de exemplo. Não dá para desfazer.</p>
           <FormApagar />
         </Card>
       </div>
@@ -75,6 +76,12 @@ export default function PaginaAjustes() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Ajustes</h1>
+      <Instrucao id="ajustes" passos={[
+          "Mude o nome do seu negócio.",
+          "Confira a taxa de cada canal de venda (% e valor fixo por pedido). Crie canais novos ou esconda os que não usa.",
+          "Mudar uma taxa vale só para os próximos pedidos.",
+          "Testou com os dados de exemplo? Use Começar do zero para apagar tudo.",
+        ]} />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>

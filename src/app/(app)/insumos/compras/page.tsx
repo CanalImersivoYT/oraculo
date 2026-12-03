@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -74,7 +75,7 @@ async function Historico() {
           </li>
         ))}
       </ul>
-      <p className="px-4 pb-3 text-xs text-zinc-500">Excluir uma compra volta o ingrediente para o preço da compra anterior.</p>
+      <p className="px-4 pb-3 text-xs text-zinc-500">Excluir uma compra volta o insumo para o preço da compra anterior.</p>
     </Card>
   );
 }
@@ -82,7 +83,16 @@ async function Historico() {
 export default function PaginaCompras() {
   return (
     <div className="space-y-4">
-      <AbasIngredientes atual="compras" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">Compras</h1>
+        <AbasIngredientes atual="compras" />
+      </div>
+      <Instrucao id="compras" passos={[
+          "Toque nos insumos que você comprou. A quantidade da última compra já vem preenchida.",
+          "Digite o preço que pagou em cada um. Você vê na hora se ficou mais caro (▲) ou mais barato (▼).",
+          "Coloque a data e onde comprou (opcional) e toque em Registrar compra.",
+          "Pronto: o custo dos insumos e dos produtos já usa o preço novo.",
+        ]} dica="Compras não entram em Despesas, porque o custo dos insumos já sai de cada venda pela ficha técnica." />
       <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
         <Suspense fallback={<Carregando />}>
           <Formulario />
@@ -93,7 +103,7 @@ export default function PaginaCompras() {
             <Historico />
           </Suspense>
           <p className="text-xs text-zinc-500">
-            Compras não entram nas despesas: o custo dos ingredientes já sai de cada venda pela ficha técnica.{" "}
+            Compras não entram nas despesas: o custo dos insumos já sai de cada venda pela ficha técnica.{" "}
             <Link href="/despesas" className="underline">Ver despesas</Link>
           </p>
         </div>

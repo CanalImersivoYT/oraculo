@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -115,9 +116,16 @@ async function ListaDoMes({ searchParams }: { searchParams: PageProps<"/despesas
 
 export default function PaginaDespesas({ searchParams }: PageProps<"/despesas">) {
   return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Despesas</h1>
+      <Instrucao id="despesas" passos={[
+          "Fixa é o que se repete todo mês (aluguel, energia, salário): lance uma vez e ela conta todo mês.",
+          "Variável é um gasto de um dia só (gás, conserto, propaganda).",
+          "Escolha a categoria para ver no painel onde vai o seu dinheiro.",
+          "Se uma fixa acabou ou mudou de valor, toque em Parar e crie a nova.",
+        ]} dica="Não lance aqui a compra de insumos: use Meus insumos → Compras." />
     <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">Despesas</h1>
         <Card>
           <Suspense fallback={<Carregando />}>
             <Formulario />
@@ -127,6 +135,7 @@ export default function PaginaDespesas({ searchParams }: PageProps<"/despesas">)
       <Suspense fallback={<Carregando />}>
         <ListaDoMes searchParams={searchParams} />
       </Suspense>
+    </div>
     </div>
   );
 }

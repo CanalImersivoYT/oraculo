@@ -11,7 +11,7 @@ const esquema = z.object({
   itens: z
     .array(
       z.object({
-        ingredienteId: z.uuid("Escolha o ingrediente."),
+        ingredienteId: z.uuid("Escolha o insumo."),
         quantidade: z.string().max(20),
         unidade: z.enum(["kg", "g", "L", "ml", "un"]),
         preco: z.string().max(20),
@@ -35,7 +35,7 @@ export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: stri
   const itens = [];
   for (const i of v.data.itens) {
     const ing = porId.get(i.ingredienteId);
-    if (!ing) return { erro: "Ingrediente não encontrado." };
+    if (!ing) return { erro: "Insumo não encontrado." };
     const q = lerQuantidade(i.quantidade);
     if (q === null) return { erro: `Quantidade de ${ing.nome} inválida. Use números, como 2 ou 0,5.` };
     const p = reaisParaCentavos(i.preco);

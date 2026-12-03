@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { excluirNota, marcarFeito } from "./actions";
 import { FormNota } from "./form-nota";
 
-export const metadata = { title: "Agenda | Oráculo" };
+export const metadata = { title: "Planejamentos | Oráculo" };
 
 const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -56,7 +57,7 @@ function ListaNotas({ notas, plano }: { notas: Nota[]; plano: boolean }) {
   );
 }
 
-async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda">["searchParams"] }) {
+async function Conteudo({ searchParams }: { searchParams: PageProps<"/planejamentos">["searchParams"] }) {
   const { supabase, negocio } = await obterNegocio();
   const sp = await searchParams;
   const hoje = hojeNoFuso(negocio.fuso);
@@ -85,7 +86,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda">["
     ...Array<null>(primeiroDiaSemana).fill(null),
     ...Array.from({ length: diasNoMes }, (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`),
   ];
-  const link = (m: string, d: string) => `/agenda?mes=${m}&dia=${d}`;
+  const link = (m: string, d: string) => `/planejamentos?mes=${m}&dia=${d}`;
 
   const registros = (doDia ?? []).filter((n) => n.tipo === "registro");
   const planos = (doDia ?? []).filter((n) => n.tipo === "plano");
@@ -156,10 +157,16 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda">["
   );
 }
 
-export default function PaginaAgenda({ searchParams }: PageProps<"/agenda">) {
+export default function PaginaAgenda({ searchParams }: PageProps<"/planejamentos">) {
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Agenda</h1>
+      <h1 className="text-2xl font-semibold">Planejamentos</h1>
+      <Instrucao id="planejamentos" passos={[
+          "Toque num dia do calendário. Hoje vem marcado.",
+          "Em Registro, anote o que foi feito no dia (ex.: fiz compras no atacado).",
+          "Em Planos, anote compromissos e afazeres para aquela data. Marque a caixinha quando fizer.",
+          "Bolinha verde no calendário = tem registro. Laranja = tem plano em aberto.",
+        ]} />
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

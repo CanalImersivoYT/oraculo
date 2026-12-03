@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -8,7 +9,7 @@ import { obterNegocio } from "@/lib/negocio";
 import { AbasIngredientes } from "./abas";
 import { FormIngrediente } from "./form-ingrediente";
 
-export const metadata = { title: "Ingredientes | Oráculo" };
+export const metadata = { title: "Meus insumos | Oráculo" };
 
 async function ListaIngredientes() {
   const { supabase, negocio } = await obterNegocio();
@@ -29,7 +30,7 @@ async function ListaIngredientes() {
   if (!ingredientes?.length) {
     return (
       <Card className="text-center text-sm text-zinc-600">
-        Nenhum ingrediente ainda. Comece pelos do seu lanche mais vendido.
+        Nenhum insumo ainda. Comece pelos do seu lanche mais vendido.
       </Card>
     );
   }
@@ -45,7 +46,7 @@ async function ListaIngredientes() {
           const v = variacao(i.compra_itens);
           return (
             <li key={i.id}>
-              <Link href={`/ingredientes/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
+              <Link href={`/insumos/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{i.nome}</p>
                   <p className="text-xs text-zinc-500">
@@ -73,13 +74,20 @@ async function ListaIngredientes() {
 
 export default function PaginaIngredientes() {
   return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">Meus insumos</h1>
+        <AbasIngredientes atual="lista" />
+      </div>
+      <Instrucao id="insumos" passos={[
+          "Cadastre cada insumo do jeito que você compra: nome, quantidade (ex.: 2 kg) e quanto pagou (ex.: R$ 89,90).",
+          "O Oráculo calcula o custo por kg, litro ou unidade, que é usado nas fichas dos produtos.",
+          "Comprou de novo? Vá em Compras e registre: o preço novo substitui o antigo e fica no histórico.",
+          "Toque num insumo para ver o histórico de preços ou corrigir o cadastro.",
+        ]} />
     <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-3 md:order-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold">Ingredientes</h1>
-          <AbasIngredientes atual="lista" />
-        </div>
-        <Link href="/ingredientes/compras" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm hover:border-emerald-400">
+        <Link href="/insumos/compras" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm hover:border-emerald-400">
           <span><span className="font-semibold text-emerald-800">Comprou de novo?</span> <span className="text-zinc-700">Registre a compra e os preços se atualizam sozinhos.</span></span>
           <span className="shrink-0 font-semibold text-emerald-800">Registrar compra →</span>
         </Link>
@@ -88,9 +96,10 @@ export default function PaginaIngredientes() {
         </Suspense>
       </div>
       <Card className="md:order-1">
-        <h2 className="mb-4 font-semibold">Novo ingrediente</h2>
+        <h2 className="mb-4 font-semibold">Novo insumo</h2>
         <FormIngrediente />
       </Card>
+    </div>
     </div>
   );
 }

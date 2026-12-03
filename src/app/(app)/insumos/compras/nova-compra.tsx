@@ -51,7 +51,7 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
       if (r.erro) return setMensagem({ tipo: "erro", texto: r.erro });
       setLinhas([]);
       setFornecedor("");
-      setMensagem({ tipo: "ok", texto: `Compra de ${formatarMoeda(total)} registrada. Os preços dos ingredientes foram atualizados.` });
+      setMensagem({ tipo: "ok", texto: `Compra de ${formatarMoeda(total)} registrada. Os preços dos insumos foram atualizados.` });
     });
   }
 
@@ -63,7 +63,7 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="busca">Adicionar ingrediente</Label>
+        <Label htmlFor="busca">Adicionar insumo</Label>
         <Input id="busca" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pelo nome" />
         <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
           {opcoes.map((i) => (
@@ -80,7 +80,7 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
               + {i.nome}
             </button>
           ))}
-          {opcoes.length === 0 && <p className="text-sm text-zinc-500">{ingredientes.length ? "Nenhum outro ingrediente com esse nome." : "Cadastre ingredientes primeiro."}</p>}
+          {opcoes.length === 0 && <p className="text-sm text-zinc-500">{ingredientes.length ? "Nenhum outro insumo com esse nome." : "Cadastre insumos primeiro."}</p>}
         </div>
       </div>
 

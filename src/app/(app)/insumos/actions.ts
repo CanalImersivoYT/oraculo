@@ -11,7 +11,7 @@ export type EstadoIngrediente = { erro?: string; ok?: string; valores?: Record<s
 
 const esquema = z.object({
   id: z.uuid().optional().or(z.literal("")),
-  nome: z.string().trim().min(1, "Informe o nome do ingrediente.").max(80, "Nome muito longo."),
+  nome: z.string().trim().min(1, "Informe o nome do insumo.").max(80, "Nome muito longo."),
   quantidade: z.string(),
   unidade: z.enum(["kg", "g", "L", "ml", "un"], { message: "Escolha a unidade." }),
   preco: z.string(),
@@ -43,7 +43,7 @@ export async function salvarIngrediente(_: EstadoIngrediente, form: FormData): P
     : await supabase.from("ingredientes").insert({ ...linha, negocio_id: negocio.id }).select("id").single();
 
   if (error) {
-    if (error.code === "23505") return falha("Já existe um ingrediente com esse nome.");
+    if (error.code === "23505") return falha("Já existe um insumo com esse nome.");
     return falha("Não foi possível salvar. Tente de novo.");
   }
   // Ingrediente novo: o preço informado vira a primeira compra do histórico.
@@ -55,7 +55,7 @@ export async function salvarIngrediente(_: EstadoIngrediente, form: FormData): P
       p_itens: [{ ingrediente_id: salvo.id, quantidade: base.quantidade, preco_centavos: preco }],
     });
   }
-  if (dados.data.id) redirect("/ingredientes");
+  if (dados.data.id) redirect("/insumos");
   refresh();
   return { ok: `${dados.data.nome} salvo.` };
 }
@@ -65,6 +65,6 @@ export async function excluirIngrediente(form: FormData) {
   if (!id.success) return;
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.from("ingredientes").delete().eq("id", id.data).eq("negocio_id", negocio.id);
-  if (error?.code === "23503") redirect(`/ingredientes/${id.data}?erro=em-uso`);
-  redirect("/ingredientes");
+  if (error?.code === "23503") redirect(`/insumos/${id.data}?erro=em-uso`);
+  redirect("/insumos");
 }

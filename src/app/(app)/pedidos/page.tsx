@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -134,9 +135,16 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
 
 export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
   return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Pedidos</h1>
+      <Instrucao id="pedidos" passos={[
+          "Escolha o canal da venda (iFood, Balcão, WhatsApp...). A taxa do canal é descontada sozinha.",
+          "Toque nos produtos para adicionar. Use + e − para a quantidade. Dá para mudar o preço do item se cobrou diferente.",
+          "Se pagou motoboy, coloque em Custo de entrega. Desconto e observação são opcionais.",
+          "Toque em Registrar pedido. Esqueceu de lançar? Marque Foi em outro dia ou horário.",
+        ]} />
     <div className="grid gap-6 md:grid-cols-2 md:items-start">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">Pedidos</h1>
         <Suspense fallback={<Carregando />}>
           <FormNovoPedido />
         </Suspense>
@@ -144,6 +152,7 @@ export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
       <Suspense fallback={<Carregando />}>
         <PedidosDoDia searchParams={searchParams} />
       </Suspense>
+    </div>
     </div>
   );
 }

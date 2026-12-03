@@ -54,7 +54,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
     const itens: { ingrediente_id: string; quantidade: number }[] = [];
     for (const l of preenchidas) {
       const q = lerQuantidade(l.quantidade);
-      if (!l.ingredienteId) return setErro("Escolha o ingrediente em todas as linhas.");
+      if (!l.ingredienteId) return setErro("Escolha o insumo em todas as linhas.");
       if (q === null) return setErro(`Quantidade inválida para ${porId.get(l.ingredienteId)?.nome}.`);
       itens.push({ ingrediente_id: l.ingredienteId, quantidade: q });
     }
@@ -80,7 +80,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
           <legend className="text-sm font-medium text-zinc-800">Ficha técnica: o que vai no produto</legend>
           {ingredientes.length === 0 && (
             <p className="text-sm text-zinc-600">
-              Cadastre seus ingredientes primeiro em <Link href="/ingredientes" className="text-emerald-700 underline">Ingredientes</Link>.
+              Cadastre seus ingredientes primeiro em <Link href="/insumos" className="text-emerald-700 underline">Insumos</Link>.
             </p>
           )}
           {linhas.map((l, idx) => {
@@ -91,7 +91,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
               <div key={l.chave} className="rounded-lg border border-zinc-200 p-2">
                 <div className="grid grid-cols-[1fr_6.5rem_auto] items-center gap-2">
                   <select
-                    aria-label={`Ingrediente ${idx + 1}`}
+                    aria-label={`Insumo ${idx + 1}`}
                     value={l.ingredienteId}
                     onChange={(e) => atualizar(l.chave, "ingredienteId", e.target.value)}
                     className="h-11 min-w-0 rounded-lg border border-zinc-300 bg-cartao px-2 text-base"
@@ -103,7 +103,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
                   </select>
                   <div className="relative">
                     <Input
-                      aria-label={`Quantidade do ingrediente ${idx + 1}`}
+                      aria-label={`Quantidade do insumo ${idx + 1}`}
                       inputMode="decimal"
                       value={l.quantidade}
                       onChange={(e) => atualizar(l.chave, "quantidade", e.target.value)}
@@ -118,7 +118,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
                     type="button"
                     onClick={() => setLinhas((ls) => (ls.length > 1 ? ls.filter((x) => x.chave !== l.chave) : [novaLinha()]))}
                     className="h-11 w-9 rounded-lg text-xl text-zinc-400 hover:bg-zinc-100 hover:text-red-600"
-                    aria-label={`Remover ingrediente ${idx + 1}`}
+                    aria-label={`Remover insumo ${idx + 1}`}
                   >
                     ×
                   </button>
@@ -128,7 +128,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
             );
           })}
           <Button type="button" variante="secundario" onClick={() => setLinhas((ls) => [...ls, novaLinha()])} className="w-full">
-            + Adicionar ingrediente
+            + Adicionar insumo
           </Button>
         </fieldset>
       </Card>
@@ -209,7 +209,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
               );
             })}
           </ul>
-          <p className="text-xs text-zinc-500">Margem abaixo de 10% aparece em amarelo. Margem é o que sobra para você depois do custo dos ingredientes e da taxa do canal.</p>
+          <p className="text-xs text-zinc-500">Margem abaixo de 10% aparece em amarelo. Margem é o que sobra para você depois do custo dos insumos e da taxa do canal.</p>
         </Card>
 
         {erro && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>}

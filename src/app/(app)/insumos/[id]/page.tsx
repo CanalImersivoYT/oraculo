@@ -8,9 +8,9 @@ import { obterNegocio } from "@/lib/negocio";
 import { excluirIngrediente } from "../actions";
 import { FormIngrediente } from "../form-ingrediente";
 
-export const metadata = { title: "Editar ingrediente | Oráculo" };
+export const metadata = { title: "Editar insumo | Oráculo" };
 
-export default async function PaginaEditarIngrediente({ params, searchParams }: PageProps<"/ingredientes/[id]">) {
+export default async function PaginaEditarIngrediente({ params, searchParams }: PageProps<"/insumos/[id]">) {
   const { id } = await params;
   const { erro } = await searchParams;
   const { supabase, negocio } = await obterNegocio();
@@ -33,9 +33,9 @@ export default async function PaginaEditarIngrediente({ params, searchParams }: 
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <Link href="/ingredientes" className="text-sm text-emerald-700 hover:underline">← Ingredientes</Link>
+      <Link href="/insumos" className="text-sm text-emerald-700 hover:underline">← Meus insumos</Link>
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">Editar ingrediente</h1>
+        <h1 className="mb-4 text-xl font-semibold">Editar insumo</h1>
         <FormIngrediente
           inicial={{
             id: i.id,
@@ -49,7 +49,7 @@ export default async function PaginaEditarIngrediente({ params, searchParams }: 
       <Card semEspaco>
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
           <h2 className="font-semibold">Histórico de preços</h2>
-          <Link href="/ingredientes/compras" className="text-sm font-medium text-emerald-700 hover:underline">Registrar compra</Link>
+          <Link href="/insumos/compras" className="text-sm font-medium text-emerald-700 hover:underline">Registrar compra</Link>
         </div>
         {hist.length === 0 ? <p className="px-5 pb-4 text-sm text-zinc-500">Nenhuma compra registrada.</p> : (
           <ul className="divide-y divide-zinc-100 pb-2 text-sm">
@@ -71,12 +71,12 @@ export default async function PaginaEditarIngrediente({ params, searchParams }: 
       </Card>
       {erro === "em-uso" && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Esse ingrediente está na ficha de algum produto. Tire ele dos produtos antes de excluir.
+          Esse insumo está na ficha de algum produto. Tire ele dos produtos antes de excluir.
         </p>
       )}
       <form action={excluirIngrediente} className="text-right">
         <input type="hidden" name="id" value={i.id} />
-        <Button variante="fantasma" className="text-red-700 hover:bg-red-50">Excluir ingrediente</Button>
+        <Button variante="fantasma" className="text-red-700 hover:bg-red-50">Excluir insumo</Button>
       </form>
     </div>
   );

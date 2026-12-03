@@ -12,9 +12,9 @@ export function AbasIngredientes({ atual }: { atual: "lista" | "compras" }) {
     </Link>
   );
   return (
-    <nav aria-label="Ingredientes" className="inline-grid grid-cols-2 rounded-lg bg-zinc-100 p-1">
-      {aba("/ingredientes", "Ingredientes", atual === "lista")}
-      {aba("/ingredientes/compras", "Compras", atual === "compras")}
+    <nav aria-label="Meus insumos" className="inline-grid grid-cols-2 rounded-lg bg-zinc-100 p-1">
+      {aba("/insumos", "Meus insumos", atual === "lista")}
+      {aba("/insumos/compras", "Compras", atual === "compras")}
     </nav>
   );
 }

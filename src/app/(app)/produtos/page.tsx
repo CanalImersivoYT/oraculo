@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -80,6 +81,12 @@ export default function PaginaProdutos() {
           + Novo produto
         </Link>
       </div>
+      <Instrucao id="produtos" passos={[
+          "Toque em + Novo produto e dê um nome (ex.: X-Bacon).",
+          "Monte a ficha: escolha os insumos e quanto vai de cada um (ex.: 150 g de carne, 1 pão). O custo aparece na hora.",
+          "Digite o preço de venda e veja o lucro em cada canal, já com a taxa do iFood. Ou peça um preço pela margem que você quer.",
+          "Quando um insumo muda de preço numa compra, o custo do produto se atualiza sozinho.",
+        ]} />
       <Suspense fallback={<Carregando />}>
         <ListaProdutos />
       </Suspense>

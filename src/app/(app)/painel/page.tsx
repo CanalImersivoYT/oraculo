@@ -1,3 +1,4 @@
+import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
@@ -96,7 +97,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         <Card className="border-emerald-200 bg-emerald-50">
           <p className="font-semibold">Comece em 3 passos</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-            <li><Link href="/ingredientes" className="text-emerald-800 underline">Cadastre os ingredientes</Link> com o preço que você paga.</li>
+            <li><Link href="/insumos" className="text-emerald-800 underline">Cadastre seus insumos</Link> com o preço que você paga.</li>
             <li><Link href="/produtos/novo" className="text-emerald-800 underline">Monte seus lanches</Link> e veja o custo e o lucro de cada um.</li>
             <li><Link href="/pedidos" className="text-emerald-800 underline">Lance os pedidos</Link> do dia. Este painel mostra o resultado.</li>
           </ol>
@@ -129,7 +130,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
                 rotuloCentro="Faturamento"
                 centro={formatarMoeda(d.faturamento)}
                 fatias={[
-                  { rotulo: "Custo dos produtos", valor: d.custo, cor: COR.custo, dica: "Ingredientes gastos nos lanches vendidos" },
+                  { rotulo: "Custo dos produtos", valor: d.custo, cor: COR.custo, dica: "Insumos gastos nos lanches vendidos" },
                   { rotulo: "Taxas dos canais", valor: d.taxas, cor: COR.taxas, dica: "iFood e outros canais" },
                   { rotulo: "Entregas (frete)", valor: d.entrega, cor: COR.entrega, dica: "O que você pagou aos motoboys" },
                   { rotulo: "Despesas fixas", valor: despesas.fixas, cor: COR.fixas },
@@ -247,6 +248,12 @@ export default function PaginaPainel({ searchParams }: PageProps<"/painel">) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Painel</h1>
+      <Instrucao id="painel" passos={[
+          "Escolha o período em cima: Dia, Semana, Mês ou Ano. As setas voltam para períodos anteriores.",
+          "O gráfico redondo mostra para onde foi cada real vendido: insumos, taxas, entregas, despesas e o que sobrou de lucro.",
+          "Passe o mouse ou toque numa fatia (ou na legenda) para ver a porcentagem e o valor.",
+          "Os números vêm dos pedidos e despesas que você lança. Quanto mais em dia, mais certo o painel.",
+        ]} />
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

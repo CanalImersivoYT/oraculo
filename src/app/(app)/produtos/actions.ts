@@ -13,7 +13,7 @@ const esquema = z.object({
   categoria: z.string().trim().max(40, "Categoria muito longa."),
   preco: z.string(),
   itens: z
-    .array(z.object({ ingrediente_id: z.uuid("Escolha o ingrediente em todas as linhas."), quantidade: z.number().positive("Informe a quantidade de cada ingrediente.") }))
+    .array(z.object({ ingrediente_id: z.uuid("Escolha o insumo em todas as linhas."), quantidade: z.number().positive("Informe a quantidade de cada insumo.") }))
     .max(60),
 });
 
@@ -25,7 +25,7 @@ export async function salvarProduto(dados: DadosProduto): Promise<EstadoProduto>
   const preco = v.data.preco.trim() === "" ? 0 : reaisParaCentavos(v.data.preco);
   if (preco === null) return { erro: "Preço de venda inválido. Use o formato 29,90." };
   const ids = v.data.itens.map((i) => i.ingrediente_id);
-  if (new Set(ids).size !== ids.length) return { erro: "Um ingrediente aparece duas vezes. Junte as quantidades numa linha só." };
+  if (new Set(ids).size !== ids.length) return { erro: "Um insumo aparece duas vezes. Junte as quantidades numa linha só." };
 
   const { supabase, negocio } = await obterNegocio();
   const { error } = await supabase.rpc("salvar_produto", {

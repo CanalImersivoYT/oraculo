@@ -35,7 +35,7 @@ export function FormIngrediente({ inicial }: Props) {
     >
       {inicial && <input type="hidden" name="id" value={inicial.id} />}
       <div className="space-y-1.5">
-        <Label htmlFor="nome">Ingrediente</Label>
+        <Label htmlFor="nome">Insumo</Label>
         <Input id="nome" name="nome" placeholder="Ex.: Carne moída, Pão brioche" defaultValue={v?.nome} required maxLength={80} />
       </div>
       <fieldset className="space-y-1.5">
@@ -68,7 +68,7 @@ export function FormIngrediente({ inicial }: Props) {
       {estado.erro && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{estado.erro}</p>}
       {estado.ok && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{estado.ok}</p>}
       <Button type="submit" className="w-full sm:w-auto" disabled={enviando}>
-        {enviando ? "Salvando..." : inicial ? "Salvar alterações" : "Adicionar ingrediente"}
+        {enviando ? "Salvando..." : inicial ? "Salvar alterações" : "Adicionar insumo"}
       </Button>
     </form>
   );
