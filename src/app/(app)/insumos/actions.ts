@@ -68,3 +68,30 @@ export async function excluirIngrediente(form: FormData) {
   if (error?.code === "23503") redirect(`/insumos/${id.data}?erro=em-uso`);
   redirect("/insumos");
 }
+
+/** Cria um insumo sem sair da tela do produto. Devolve os dados para já usar na ficha. */
+export async function criarInsumoRapido(dados: { nome: string; quantidade: string; unidade: string; preco: string }): Promise<
+  { erro: string } | { insumo: { id: string; nome: string; unidadeBase: "g" | "ml" | "un"; quantidadeCompra: number; precoCompraCentavos: number; ehPreparo: boolean } }
+> {
+  const v = esquema.safeParse({ ...dados, id: "" });
+  if (!v.success) return { erro: v.error.issues[0].message };
+  const quantidade = lerQuantidade(v.data.quantidade);
+  if (quantidade === null) return { erro: "Quantidade inválida. Use números, como 1 ou 0,5." };
+  const preco = reaisParaCentavos(v.data.preco);
+  if (preco === null) return { erro: "Preço inválido. Use o formato 12,50." };
+  const base = paraUnidadeBase(quantidade, v.data.unidade);
+  const { supabase, negocio } = await obterNegocio();
+  const { data, error } = await supabase
+    .from("ingredientes")
+    .insert({ negocio_id: negocio.id, nome: v.data.nome, unidade_base: base.unidadeBase, quantidade_compra: base.quantidade, preco_compra_centavos: preco })
+    .select("id")
+    .single();
+  if (error || !data) return { erro: error?.code === "23505" ? "Já existe um insumo com esse nome." : "Não foi possível criar. Tente de novo." };
+  await supabase.rpc("registrar_compra", {
+    p_negocio_id: negocio.id,
+    p_data: hojeNoFuso(negocio.fuso),
+    p_fornecedor: "",
+    p_itens: [{ ingrediente_id: data.id, quantidade: base.quantidade, preco_centavos: preco }],
+  });
+  return { insumo: { id: data.id, nome: v.data.nome, unidadeBase: base.unidadeBase, quantidadeCompra: base.quantidade, precoCompraCentavos: preco, ehPreparo: false } };
+}

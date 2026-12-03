@@ -169,14 +169,14 @@ isOneToOne: false
                   ]
                 },"ingredientes": {
                   Row: {
-                    "atualizado_em": string,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
+                    "atualizado_em": string,"criado_em": string,"eh_preparo": boolean,"id": string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"criado_em"?: string,"id"?: string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
+                    "atualizado_em"?: string,"criado_em"?: string,"eh_preparo"?: boolean,"id"?: string,"negocio_id": string,"nome": string,"preco_compra_centavos": number,"quantidade_compra": number,"unidade_base": string
                   }
                   Update: {
-                    "atualizado_em"?: string,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_compra_centavos"?: number,"quantidade_compra"?: number,"unidade_base"?: string
+                    "atualizado_em"?: string,"criado_em"?: string,"eh_preparo"?: boolean,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_compra_centavos"?: number,"quantidade_compra"?: number,"unidade_base"?: string
                   }
                   Relationships: [
                     {
@@ -259,16 +259,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"produtos": {
+                },"preparo_itens": {
                   Row: {
-                    "ativo": boolean,"atualizado_em": string,"categoria": string | null,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"preco_venda_centavos": number
+                    "id": string,"ingrediente_id": string,"negocio_id": string,"preparo_id": string,"quantidade": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"id"?: string,"negocio_id": string,"nome": string,"preco_venda_centavos"?: number
+                    "id"?: string,"ingrediente_id": string,"negocio_id": string,"preparo_id": string,"quantidade": number
                   }
                   Update: {
-                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_venda_centavos"?: number
+                    "id"?: string,"ingrediente_id"?: string,"negocio_id"?: string,"preparo_id"?: string,"quantidade"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preparo_itens_ingrediente_id_negocio_id_fkey"
+      columns: ["ingrediente_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "ingredientes"
+      referencedColumns: ["id","negocio_id"]
+    },{
+      foreignKeyName: "preparo_itens_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preparo_itens_preparo_id_negocio_id_fkey"
+      columns: ["preparo_id","negocio_id"]
+isOneToOne: false
+      referencedRelation: "ingredientes"
+      referencedColumns: ["id","negocio_id"]
+    }
+                  ]
+                },"produtos": {
+                  Row: {
+                    "ativo": boolean,"atualizado_em": string,"categoria": string | null,"criado_em": string,"custo_manual_centavos": number | null,"id": string,"negocio_id": string,"nome": string,"preco_venda_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"custo_manual_centavos"?: number | null,"id"?: string,"negocio_id": string,"nome": string,"preco_venda_centavos"?: number
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"categoria"?: string | null,"criado_em"?: string,"custo_manual_centavos"?: number | null,"id"?: string,"negocio_id"?: string,"nome"?: string,"preco_venda_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -311,14 +343,20 @@ isOneToOne: false
 "painel":
 { Args: { "p_fim": string,"p_inicio": string,"p_negocio_id": string }; Returns: Json
                            },
+"recalcular_preparo":
+{ Args: { "p_preparo_id": string }; Returns: undefined
+                           },
 "registrar_compra":
 { Args: { "p_data": string,"p_fornecedor": string,"p_itens": Json,"p_negocio_id": string }; Returns: string
                            },
 "registrar_pedido":
 { Args: { "p_canal_id": string,"p_data_local": string,"p_desconto_centavos": number,"p_entrega_centavos"?: number,"p_itens": Json,"p_negocio_id": string,"p_observacao": string }; Returns: string
                            },
+"salvar_preparo":
+{ Args: { "p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_rendimento": number,"p_unidade_base": string }; Returns: string
+                           },
 "salvar_produto":
-{ Args: { "p_categoria": string,"p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_preco_centavos": number }; Returns: string
+{ Args: { "p_categoria": string,"p_custo_manual_centavos"?: number,"p_id": string,"p_itens": Json,"p_negocio_id": string,"p_nome": string,"p_preco_centavos": number }; Returns: string
                            }
           }
           Enums: {

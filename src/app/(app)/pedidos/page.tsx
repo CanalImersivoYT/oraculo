@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { custoProduto } from "@/lib/calculos";
+import { custoComFallback } from "@/lib/calculos";
 import { diaValido, formatarDiaLongo, formatarHora, hojeNoFuso, intervaloDoDia, somarDias } from "@/lib/datas";
 import { formatarMoeda } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
@@ -19,7 +19,7 @@ async function FormNovoPedido() {
   const [prod, can] = await Promise.all([
     supabase
       .from("produtos")
-      .select("id, nome, preco_venda_centavos, ficha_itens(quantidade, ingredientes(preco_compra_centavos, quantidade_compra))")
+      .select("id, nome, preco_venda_centavos, custo_manual_centavos, ficha_itens(quantidade, ingredientes(preco_compra_centavos, quantidade_compra))")
       .eq("negocio_id", negocio.id)
       .eq("ativo", true)
       .gt("preco_venda_centavos", 0)
@@ -31,12 +31,13 @@ async function FormNovoPedido() {
     nome: p.nome,
     precoCentavos: p.preco_venda_centavos,
     custoCentavos: Math.round(
-      custoProduto(
+      custoComFallback(
         p.ficha_itens.map((i) => ({
           quantidade: Number(i.quantidade),
           precoCompraCentavos: i.ingredientes?.preco_compra_centavos ?? 0,
           quantidadeCompra: Number(i.ingredientes?.quantidade_compra ?? 1),
         })),
+        p.custo_manual_centavos,
       ),
     ),
   }));

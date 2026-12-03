@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
@@ -16,11 +16,12 @@ export default async function PaginaEditarIngrediente({ params, searchParams }: 
   const { supabase, negocio } = await obterNegocio();
   const { data: i } = await supabase
     .from("ingredientes")
-    .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos")
+    .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos, eh_preparo")
     .eq("negocio_id", negocio.id)
     .eq("id", id)
     .maybeSingle();
   if (!i) notFound();
+  if (i.eh_preparo) redirect(`/insumos/preparos/${i.id}`);
   const { data: historico } = await supabase
     .from("compra_itens")
     .select("id, quantidade, preco_centavos, compras!inner(data, fornecedor, criado_em)")
@@ -71,7 +72,7 @@ export default async function PaginaEditarIngrediente({ params, searchParams }: 
       </Card>
       {erro === "em-uso" && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Esse insumo está na ficha de algum produto. Tire ele dos produtos antes de excluir.
+          Esse item está na ficha de algum produto ou receita base. Tire ele de lá antes de excluir.
         </p>
       )}
       <form action={excluirIngrediente} className="text-right">

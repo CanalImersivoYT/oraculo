@@ -29,7 +29,7 @@ export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: stri
   const { supabase, negocio } = await obterNegocio();
 
   const ids = [...new Set(v.data.itens.map((i) => i.ingredienteId))];
-  const { data: ings } = await supabase.from("ingredientes").select("id, nome, unidade_base").eq("negocio_id", negocio.id).in("id", ids);
+  const { data: ings } = await supabase.from("ingredientes").select("id, nome, unidade_base").eq("negocio_id", negocio.id).eq("eh_preparo", false).in("id", ids);
   const porId = new Map((ings ?? []).map((i) => [i.id, i]));
 
   const itens = [];

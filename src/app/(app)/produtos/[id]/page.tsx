@@ -13,7 +13,7 @@ export default async function PaginaEditarProduto({ params }: PageProps<"/produt
   const { supabase, negocio, ingredientes, canais } = await carregarBase();
   const { data: p } = await supabase
     .from("produtos")
-    .select("id, nome, categoria, preco_venda_centavos, ficha_itens(ingrediente_id, quantidade)")
+    .select("id, nome, categoria, preco_venda_centavos, custo_manual_centavos, ficha_itens(ingrediente_id, quantidade)")
     .eq("negocio_id", negocio.id)
     .eq("id", id)
     .maybeSingle();
@@ -31,6 +31,7 @@ export default async function PaginaEditarProduto({ params }: PageProps<"/produt
           nome: p.nome,
           categoria: p.categoria ?? "",
           preco: p.preco_venda_centavos > 0 ? centavosParaCampo(p.preco_venda_centavos) : "",
+          custoManual: p.custo_manual_centavos !== null ? centavosParaCampo(p.custo_manual_centavos) : "",
           itens: p.ficha_itens.map((i) => ({ ingredienteId: i.ingrediente_id, quantidade: Number(i.quantidade) })),
         }}
       />

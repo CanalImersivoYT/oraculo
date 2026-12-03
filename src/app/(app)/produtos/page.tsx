@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Card } from "@/components/ui/card";
-import { custoProduto, resultadoVenda } from "@/lib/calculos";
+import { custoComFallback, resultadoVenda } from "@/lib/calculos";
 import { formatarMoeda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { carregarBase } from "./dados";
@@ -14,7 +14,7 @@ async function ListaProdutos() {
   const { supabase, negocio, canais } = await carregarBase();
   const { data: produtos } = await supabase
     .from("produtos")
-    .select("id, nome, categoria, preco_venda_centavos, ficha_itens(quantidade, ingredientes(preco_compra_centavos, quantidade_compra))")
+    .select("id, nome, categoria, preco_venda_centavos, custo_manual_centavos, ficha_itens(quantidade, ingredientes(preco_compra_centavos, quantidade_compra))")
     .eq("negocio_id", negocio.id)
     .order("nome");
 
@@ -29,12 +29,13 @@ async function ListaProdutos() {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {produtos.map((p) => {
-        const custo = custoProduto(
+        const custo = custoComFallback(
           p.ficha_itens.map((i) => ({
             quantidade: Number(i.quantidade),
             precoCompraCentavos: i.ingredientes?.preco_compra_centavos ?? 0,
             quantidadeCompra: Number(i.ingredientes?.quantidade_compra ?? 1),
           })),
+          p.custo_manual_centavos,
         );
         return (
           <li key={p.id}>

@@ -17,6 +17,7 @@ async function ListaIngredientes() {
     .from("ingredientes")
     .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos, compra_itens(quantidade, preco_centavos, compras(data, criado_em))")
     .eq("negocio_id", negocio.id)
+    .eq("eh_preparo", false)
     .order("nome");
 
   // Variação entre as duas últimas compras de cada ingrediente

@@ -22,6 +22,7 @@ async function Formulario() {
     .from("ingredientes")
     .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos")
     .eq("negocio_id", negocio.id)
+    .eq("eh_preparo", false)
     .order("nome");
   return (
     <NovaCompra

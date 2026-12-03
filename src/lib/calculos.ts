@@ -74,6 +74,11 @@ export function custoProduto(itens: ItemFicha[]) {
   return itens.reduce((soma, i) => soma + i.quantidade * custoPorUnidadeBase(i.precoCompraCentavos, i.quantidadeCompra), 0);
 }
 
+/** Custo do produto: a ficha manda; sem ficha, vale o custo rápido digitado. */
+export function custoComFallback(itens: ItemFicha[], custoManualCentavos: number | null) {
+  return itens.length > 0 ? custoProduto(itens) : (custoManualCentavos ?? 0);
+}
+
 /** O que sobra de uma venda num canal: taxa, lucro e margem (% sobre o preço). */
 export function resultadoVenda(precoCentavos: number, custoCentavos: number, canal: Canal) {
   const taxa = (precoCentavos * canal.taxaPercentual) / 100 + canal.taxaFixaCentavos;

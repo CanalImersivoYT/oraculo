@@ -7,6 +7,7 @@ export type IngredienteOpcao = {
   unidadeBase: UnidadeBase;
   quantidadeCompra: number;
   precoCompraCentavos: number;
+  ehPreparo: boolean;
 };
 
 /** Ingredientes e canais ativos do negócio, no formato usado pelas contas. */
@@ -15,7 +16,7 @@ export async function carregarBase() {
   const [ing, can] = await Promise.all([
     supabase
       .from("ingredientes")
-      .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos")
+      .select("id, nome, unidade_base, quantidade_compra, preco_compra_centavos, eh_preparo")
       .eq("negocio_id", negocio.id)
       .order("nome"),
     supabase
@@ -31,6 +32,7 @@ export async function carregarBase() {
     unidadeBase: i.unidade_base as UnidadeBase,
     quantidadeCompra: Number(i.quantidade_compra),
     precoCompraCentavos: i.preco_compra_centavos,
+    ehPreparo: i.eh_preparo,
   }));
   const canais: Canal[] = (can.data ?? []).map((c) => ({
     nome: c.nome,

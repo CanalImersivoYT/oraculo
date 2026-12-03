@@ -9,18 +9,22 @@ import { Label } from "@/components/ui/label";
 import { custoProduto, lerQuantidade, precoParaMargem, reaisParaCentavos, resultadoVenda, type Canal } from "@/lib/calculos";
 import { centavosParaCampo, formatarMoeda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { NovoInsumoRapido } from "@/components/novo-insumo-rapido";
 import { salvarProduto } from "./actions";
 import type { IngredienteOpcao } from "./dados";
 
 type Linha = { chave: number; ingredienteId: string; quantidade: string };
-type Inicial = { id: string; nome: string; categoria: string; preco: string; itens: { ingredienteId: string; quantidade: number }[] };
+type Inicial = { id: string; nome: string; categoria: string; preco: string; custoManual: string; itens: { ingredienteId: string; quantidade: number }[] };
 type Props = { ingredientes: IngredienteOpcao[]; canais: Canal[]; inicial?: Inicial };
 
 let proximaChave = 1;
 const novaLinha = (ingredienteId = "", quantidade = ""): Linha => ({ chave: proximaChave++, ingredienteId, quantidade });
 const formatarMargem = (m: number) => `${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
-export function EditorProduto({ ingredientes, canais, inicial }: Props) {
+export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }: Props) {
+  const [ingredientes, setIngredientes] = useState(insumosIniciais);
+  const [modo, setModo] = useState<"ficha" | "rapido">(inicial && inicial.itens.length === 0 && inicial.custoManual ? "rapido" : "ficha");
+  const [custoManual, setCustoManual] = useState(inicial?.custoManual ?? "");
   const [nome, setNome] = useState(inicial?.nome ?? "");
   const [categoria, setCategoria] = useState(inicial?.categoria ?? "");
   const [preco, setPreco] = useState(inicial?.preco ?? "");
@@ -39,9 +43,12 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
     const q = lerQuantidade(l.quantidade);
     return ing && q ? [{ ing, q }] : [];
   });
-  const custo = custoProduto(
-    itensValidos.map(({ ing, q }) => ({ quantidade: q, precoCompraCentavos: ing.precoCompraCentavos, quantidadeCompra: ing.quantidadeCompra })),
-  );
+  const custo =
+    modo === "rapido"
+      ? (reaisParaCentavos(custoManual) ?? 0)
+      : custoProduto(
+          itensValidos.map(({ ing, q }) => ({ quantidade: q, precoCompraCentavos: ing.precoCompraCentavos, quantidadeCompra: ing.quantidadeCompra })),
+        );
   const precoCentavos = reaisParaCentavos(preco);
   const margemNum = lerQuantidade(margemDesejada) ?? 0;
 
@@ -50,8 +57,9 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
 
   function salvar() {
     setErro(undefined);
-    const preenchidas = linhas.filter((l) => l.ingredienteId || l.quantidade.trim());
+    const preenchidas = modo === "rapido" ? [] : linhas.filter((l) => l.ingredienteId || l.quantidade.trim());
     const itens: { ingrediente_id: string; quantidade: number }[] = [];
+    if (modo === "rapido" && reaisParaCentavos(custoManual) === null) return setErro("Digite o custo do produto, ex.: 8,50.");
     for (const l of preenchidas) {
       const q = lerQuantidade(l.quantidade);
       if (!l.ingredienteId) return setErro("Escolha o insumo em todas as linhas.");
@@ -59,7 +67,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
       itens.push({ ingrediente_id: l.ingredienteId, quantidade: q });
     }
     iniciarSalvar(async () => {
-      const r = await salvarProduto({ id: inicial?.id ?? null, nome, categoria, preco, itens });
+      const r = await salvarProduto({ id: inicial?.id ?? null, nome, categoria, preco, itens, custoManual: modo === "rapido" ? custoManual : "" });
       if (r?.erro) setErro(r.erro);
     });
   }
@@ -76,11 +84,27 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
           <Input id="categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ex.: Lanches, Bebidas" maxLength={40} />
         </div>
 
+        <div role="radiogroup" aria-label="Como calcular o custo" className="grid grid-cols-2 rounded-lg bg-zinc-100 p-1 text-sm">
+          {([["ficha", "Montar com insumos"], ["rapido", "Custo rápido"]] as const).map(([v, r]) => (
+            <button key={v} type="button" role="radio" aria-checked={modo === v} onClick={() => setModo(v)}
+              className={cn("rounded-md px-3 py-2", modo === v ? "bg-cartao font-medium shadow-sm" : "text-zinc-600")}>
+              {r}
+            </button>
+          ))}
+        </div>
+
+        {modo === "rapido" ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="custo-manual">Quanto custa fazer este produto (R$)</Label>
+            <Input id="custo-manual" inputMode="decimal" value={custoManual} onChange={(e) => setCustoManual(e.target.value)} placeholder="Ex.: 8,50" />
+            <p className="text-xs text-zinc-500">Bom para começar rápido. Com a ficha de insumos o custo se atualiza sozinho quando você registra compras.</p>
+          </div>
+        ) : (
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-zinc-800">Ficha técnica: o que vai no produto</legend>
           {ingredientes.length === 0 && (
             <p className="text-sm text-zinc-600">
-              Cadastre seus ingredientes primeiro em <Link href="/insumos" className="text-emerald-700 underline">Insumos</Link>.
+              Você ainda não tem insumos. Crie aqui embaixo ou em <Link href="/insumos" className="text-emerald-700 underline">Meus insumos</Link>. Ou use o Custo rápido.
             </p>
           )}
           {linhas.map((l, idx) => {
@@ -98,7 +122,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
                   >
                     <option value="">Escolha...</option>
                     {ingredientes.map((i) => (
-                      <option key={i.id} value={i.id}>{i.nome}</option>
+                      <option key={i.id} value={i.id}>{i.nome}{i.ehPreparo ? " (receita)" : ""}</option>
                     ))}
                   </select>
                   <div className="relative">
@@ -130,7 +154,17 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
           <Button type="button" variante="secundario" onClick={() => setLinhas((ls) => [...ls, novaLinha()])} className="w-full">
             + Adicionar insumo
           </Button>
+          <NovoInsumoRapido
+            aoCriar={(novo) => {
+              setIngredientes((is) => [...is, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
+              setLinhas((ls) => {
+                const vazia = ls.find((l) => !l.ingredienteId);
+                return vazia ? ls.map((l) => (l.chave === vazia.chave ? { ...l, ingredienteId: novo.id } : l)) : [...ls, novaLinha(novo.id)];
+              });
+            }}
+          />
         </fieldset>
+        )}
       </Card>
 
       <div className="space-y-4">
@@ -191,7 +225,7 @@ export function EditorProduto({ ingredientes, canais, inicial }: Props) {
                 <li key={c.nome} className="flex items-center justify-between gap-2 py-2">
                   <span>Preço no {c.nome}</span>
                   {sugerido === null ? (
-                    <span className="text-zinc-500">{custo > 0 ? "margem impossível" : "monte a ficha"}</span>
+                    <span className="text-zinc-500">{custo > 0 ? "margem impossível" : modo === "rapido" ? "digite o custo" : "monte a ficha"}</span>
                   ) : (
                     <span className="flex items-center gap-2">
                       <strong>{formatarMoeda(sugerido)}</strong>
