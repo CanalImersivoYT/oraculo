@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { removerDaLista } from "@/app/(app)/insumos/actions";
 
 /** X ao lado do item: um toque pergunta, o segundo remove. */
-export function BotaoRemover({ id, nome }: { id: string; nome: string }) {
+export function BotaoRemover({ id, nome, acao }: { id: string; nome: string; acao: (id: string) => Promise<{ erro?: string }> }) {
   const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState<string>();
   const [removendo, iniciar] = useTransition();
@@ -22,7 +21,7 @@ export function BotaoRemover({ id, nome }: { id: string; nome: string }) {
         <button
           type="button"
           disabled={removendo}
-          onClick={() => iniciar(async () => { const r = await removerDaLista(id); if (r.erro) { setErro(r.erro); setConfirmando(false); } })}
+          onClick={() => iniciar(async () => { const r = await acao(id); if (r.erro) { setErro(r.erro); setConfirmando(false); } })}
           className="rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-700"
         >
           {removendo ? "..." : "Remover"}

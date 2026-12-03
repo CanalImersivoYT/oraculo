@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { sair } from "../(auth)/actions";
 import { Carregando } from "@/components/carregando";
+import { AvisoAssinatura, Bloqueio } from "@/components/assinatura";
 import { ChaveTema } from "@/components/chave-tema";
 import { ICONES } from "@/components/icones";
 import { Menu } from "@/components/menu";
@@ -40,6 +41,9 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
           <Link href="/configuracoes" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-700 hover:bg-zinc-100">
             <span className="text-zinc-500">{ICONES["/configuracoes"]}</span>Ajustes
           </Link>
+          <Link href="/ajuda" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-700 hover:bg-zinc-100">
+            <span className="text-zinc-500">{ICONES["/ajuda"]}</span>Ajuda
+          </Link>
           <form action={sair}>
             <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-700 hover:bg-zinc-100">
               <span className="text-zinc-500">{ICONES.sair}</span>Sair
@@ -62,7 +66,12 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
-        <Suspense fallback={<Carregando />}>{children}</Suspense>
+        <Suspense>
+          <AvisoAssinatura />
+        </Suspense>
+        <Suspense fallback={<Carregando />}>
+          <Bloqueio>{children}</Bloqueio>
+        </Suspense>
       </main>
       <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-zinc-200 bg-cartao pb-[env(safe-area-inset-bottom)] lg:hidden">
         <Suspense>

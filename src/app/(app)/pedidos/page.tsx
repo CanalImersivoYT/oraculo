@@ -2,21 +2,22 @@ import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { custoComFallback } from "@/lib/calculos";
 import { diaValido, formatarDiaLongo, formatarHora, hojeNoFuso, intervaloDoDia, somarDias } from "@/lib/datas";
 import { formatarMoeda } from "@/lib/formato";
 import { obterNegocio } from "@/lib/negocio";
 import { cn } from "@/lib/utils";
-import { excluirPedido } from "./actions";
+import { BotaoRemover } from "@/components/botao-remover";
+import { desfazerPedido } from "./actions";
 import { NovoPedido, type CanalVenda, type ProdutoVenda } from "./novo-pedido";
 
 export const metadata = { title: "Pedidos | Oráculo" };
 
 async function FormNovoPedido() {
   const { supabase, negocio } = await obterNegocio();
-  const [prod, can] = await Promise.all([
+  const desde = intervaloDoDia(somarDias(hojeNoFuso(negocio.fuso), -30), negocio.fuso).inicio;
+  const [prod, can, vendas, ultimo] = await Promise.all([
     supabase
       .from("produtos")
       .select("id, nome, preco_venda_centavos, custo_manual_centavos, ficha_itens(quantidade, ingredientes(preco_compra_centavos, quantidade_compra))")
@@ -25,11 +26,23 @@ async function FormNovoPedido() {
       .gt("preco_venda_centavos", 0)
       .order("nome"),
     supabase.from("canais").select("id, nome, taxa_percentual, taxa_fixa_centavos").eq("negocio_id", negocio.id).eq("ativo", true).order("criado_em"),
+    // Quantos de cada produto saíram nos últimos 30 dias: os mais vendidos vão para o topo.
+    supabase.from("pedido_itens").select("produto_id, quantidade, pedidos!inner(data_hora)").eq("negocio_id", negocio.id).gte("pedidos.data_hora", desde),
+    supabase
+      .from("pedidos")
+      .select("canal_id, pedido_itens(produto_id, quantidade, preco_unitario_centavos)")
+      .eq("negocio_id", negocio.id)
+      .order("data_hora", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
+  const vendidos = new Map<string, number>();
+  for (const v of vendas.data ?? []) if (v.produto_id) vendidos.set(v.produto_id, (vendidos.get(v.produto_id) ?? 0) + v.quantidade);
   const produtos: ProdutoVenda[] = (prod.data ?? []).map((p) => ({
     id: p.id,
     nome: p.nome,
     precoCentavos: p.preco_venda_centavos,
+    vendidos30: vendidos.get(p.id) ?? 0,
     custoCentavos: Math.round(
       custoComFallback(
         p.ficha_itens.map((i) => ({
@@ -47,7 +60,10 @@ async function FormNovoPedido() {
     taxaPercentual: Number(c.taxa_percentual),
     taxaFixaCentavos: c.taxa_fixa_centavos,
   }));
-  return <NovoPedido produtos={produtos} canais={canais} />;
+  const repetir = ultimo.data?.canal_id
+    ? { canalId: ultimo.data.canal_id, itens: ultimo.data.pedido_itens.flatMap((i) => (i.produto_id ? [{ produtoId: i.produto_id, quantidade: i.quantidade, precoCentavos: i.preco_unitario_centavos }] : [])) }
+    : null;
+  return <NovoPedido produtos={produtos} canais={canais} ultimoPedido={repetir} />;
 }
 
 async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedidos">["searchParams"] }) {
@@ -68,6 +84,17 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
   const lista = pedidos ?? [];
   const faturamento = lista.reduce((s, p) => s + p.total_centavos, 0);
   const lucro = lista.reduce((s, p) => s + p.total_centavos - p.taxa_canal_centavos - p.custo_centavos - p.entrega_centavos, 0);
+  // Fechamento do dia: o mais vendido e um texto pronto para mandar no WhatsApp.
+  const porProduto = new Map<string, number>();
+  for (const p of lista) for (const i of p.pedido_itens) porProduto.set(i.nome_produto, (porProduto.get(i.nome_produto) ?? 0) + i.quantidade);
+  const [campeao] = [...porProduto].sort((a, b) => b[1] - a[1]);
+  const rotuloDia = dia === hoje ? "hoje" : formatarDiaLongo(dia);
+  const textoFechamento = [
+    `Fechamento de ${rotuloDia} · ${negocio.nome}`,
+    `${lista.length} pedidos · vendas ${formatarMoeda(faturamento)}`,
+    `Lucro bruto ${formatarMoeda(lucro)}`,
+    campeao ? `Mais vendido: ${campeao[0]} (${campeao[1]})` : "",
+  ].filter(Boolean).join("\n");
 
   return (
     <div className="space-y-3">
@@ -96,6 +123,22 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
         </Card>
       </div>
 
+      {lista.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+          <p>
+            {campeao ? <>Mais vendido: <strong>{campeao[0]}</strong> ({campeao[1]})</> : "Fechamento do dia"}
+          </p>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(textoFechamento)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-marca-escura"
+          >
+            Enviar fechamento no WhatsApp
+          </a>
+        </div>
+      )}
+
       {lista.length === 0 ? (
         <Card className="text-center text-sm text-zinc-600">Nenhum pedido neste dia.</Card>
       ) : (
@@ -119,10 +162,7 @@ async function PedidosDoDia({ searchParams }: { searchParams: PageProps<"/pedido
                     <p className="text-sm font-semibold">{formatarMoeda(p.total_centavos)}</p>
                     <p className={cn("text-xs", l < 0 ? "text-red-700" : "text-emerald-700")}>lucro {formatarMoeda(l)}</p>
                   </div>
-                  <form action={excluirPedido}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <Button variante="fantasma" className="h-8 w-8 px-0 text-zinc-400 hover:text-red-700" aria-label="Excluir pedido">×</Button>
-                  </form>
+<BotaoRemover id={p.id} nome="pedido" acao={desfazerPedido} />
                 </li>
               );
             })}
@@ -144,7 +184,7 @@ export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
           "Se pagou motoboy, coloque em Custo de entrega. Desconto e observação são opcionais.",
           "Toque em Registrar pedido. Esqueceu de lançar? Marque Foi em outro dia ou horário.",
         ]} />
-    <div className="grid gap-6 md:grid-cols-2 md:items-start">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start">
       <div className="space-y-2">
         <Suspense fallback={<Carregando />}>
           <FormNovoPedido />

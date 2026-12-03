@@ -94,7 +94,7 @@ export default function PaginaCompras() {
           "Coloque a data e onde comprou (opcional) e toque em Registrar compra.",
           "Pronto: o custo dos insumos e dos produtos já usa o preço novo.",
         ]} dica="Compras não entram em Despesas, porque o custo dos insumos já sai de cada venda pela ficha técnica." />
-      <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
         <Suspense fallback={<Carregando />}>
           <Formulario />
         </Suspense>

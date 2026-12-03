@@ -43,6 +43,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"assinaturas": {
+                  Row: {
+                    "atualizado_em": string,"negocio_id": string,"pago_ate": string | null,"plano": string,"referencia_externa": string | null,"status": string,"teste_ate": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"negocio_id": string,"pago_ate"?: string | null,"plano"?: string,"referencia_externa"?: string | null,"status"?: string,"teste_ate"?: string
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"negocio_id"?: string,"pago_ate"?: string | null,"plano"?: string,"referencia_externa"?: string | null,"status"?: string,"teste_ate"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assinaturas_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: true
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"avaliacoes": {
+                  Row: {
+                    "comentario": string,"criado_em": string,"id": string,"negocio_id": string,"nota": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comentario"?: string,"criado_em"?: string,"id"?: string,"negocio_id": string,"nota": number
+                  }
+                  Update: {
+                    "comentario"?: string,"criado_em"?: string,"id"?: string,"negocio_id"?: string,"nota"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "avaliacoes_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"canais": {
                   Row: {
                     "ativo": boolean,"criado_em": string,"id": string,"negocio_id": string,"nome": string,"taxa_fixa_centavos": number,"taxa_percentual": number

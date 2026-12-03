@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { lerQuantidade, paraUnidadeBase, reaisParaCentavos } from "@/lib/calculos";
+import { compararCustos, custosDosProdutos, type AlertaCusto } from "@/lib/custos";
 import { obterNegocio } from "@/lib/negocio";
 
 const esquema = z.object({
@@ -23,7 +24,7 @@ const esquema = z.object({
 
 export type DadosCompra = z.input<typeof esquema>;
 
-export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: string; ok?: boolean }> {
+export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: string; ok?: boolean; alertas?: AlertaCusto[] }> {
   const v = esquema.safeParse(dados);
   if (!v.success) return { erro: v.error.issues[0].message };
   const { supabase, negocio } = await obterNegocio();
@@ -45,6 +46,7 @@ export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: stri
     itens.push({ ingrediente_id: ing.id, quantidade: base.quantidade, preco_centavos: p });
   }
 
+  const antes = await custosDosProdutos(supabase, negocio.id);
   const { error } = await supabase.rpc("registrar_compra", {
     p_negocio_id: negocio.id,
     p_data: v.data.data,
@@ -52,8 +54,10 @@ export async function registrarCompra(dados: DadosCompra): Promise<{ erro?: stri
     p_itens: itens,
   });
   if (error) return { erro: "Não foi possível registrar a compra. Tente de novo." };
+  // Alerta: quais produtos ficaram mais caros por causa desta compra.
+  const alertas = compararCustos(antes, await custosDosProdutos(supabase, negocio.id));
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, alertas };
 }
 
 export async function excluirCompra(form: FormData) {

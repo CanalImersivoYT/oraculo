@@ -171,7 +171,7 @@ export function Assistente({ canais, nomeNegocio }: { canais: Canal[]; nomeNegoc
           <h1 className="text-2xl font-semibold">Seu primeiro produto</h1>
           <p className="mt-1 text-zinc-600">Ajuste o quanto vai de cada insumo e o preço. O lucro aparece na hora.</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 md:items-start">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
           <Card className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="bv-nome">Nome do produto</Label>

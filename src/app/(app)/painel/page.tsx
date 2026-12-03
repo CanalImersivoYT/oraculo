@@ -10,6 +10,7 @@ import { obterNegocio } from "@/lib/negocio";
 import { agruparDias, calcularPeriodo, type TipoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
 import { BotaoExemplo } from "./botao-exemplo";
+import { PesquisaNota } from "./pesquisa-nota";
 import { GraficoFaturamento } from "./grafico";
 import { GraficoRosca } from "./rosca";
 
@@ -32,6 +33,19 @@ const TIPOS: { valor: TipoPeriodo; rotulo: string }[] = [
 const COR = { custo: "#f97316", taxas: "#8b5cf6", entrega: "#0ea5e9", fixas: "#ec4899", variaveis: "#eab308", lucro: "#10b981" };
 const PALETA = ["#6366f1", "#f43f5e", "#14b8a6", "#f59e0b", "#a855f7", "#06b6d4", "#84cc16", "#ef4444", "#3b82f6", "#d946ef", "#22c55e"];
 const maiuscula = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
+
+/** Pesquisa de nota: aparece depois de 10 pedidos, se não avaliou nos últimos 90 dias. */
+async function Avaliacao() {
+  const { supabase, negocio } = await obterNegocio();
+  const noventaDias = intervaloDoDia(somarDias(hojeNoFuso(negocio.fuso), -90), negocio.fuso).inicio;
+  const [pedidos, avaliacoes] = await Promise.all([
+    supabase.from("pedidos").select("id", { count: "exact", head: true }).eq("negocio_id", negocio.id),
+    supabase.from("avaliacoes").select("id", { count: "exact", head: true }).eq("negocio_id", negocio.id).gte("criado_em", noventaDias),
+  ]);
+  if ((pedidos.count ?? 0) < 10 || (avaliacoes.count ?? 0) > 0) return null;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://oraculo-jonas-santos.vercel.app";
+  return <PesquisaNota linkIndicacao={site} />;
+}
 
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["searchParams"] }) {
   const { supabase, negocio } = await obterNegocio();
@@ -100,6 +114,9 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
           "Passe o mouse ou toque numa fatia (ou na legenda) para ver a porcentagem e o valor.",
           "Os números vêm dos pedidos e despesas que você lança. Quanto mais em dia, mais certo o painel.",
         ]} />
+      <Suspense>
+        <Avaliacao />
+      </Suspense>
       {/* Filtros */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Período" className="grid grid-cols-4 rounded-lg bg-zinc-100 p-1 text-sm">

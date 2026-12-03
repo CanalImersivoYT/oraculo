@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InstalarApp } from "@/components/instalar-app";
 import { Instrucao } from "@/components/instrucao";
 import { Suspense } from "react";
@@ -20,7 +21,7 @@ async function Conteudo() {
     .order("criado_em");
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:items-start">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
       <div className="space-y-4">
         <Card className="space-y-4">
           <h2 className="font-semibold">Canais de venda e taxas</h2>
@@ -62,6 +63,19 @@ async function Conteudo() {
           <h2 className="font-semibold">Seu negócio</h2>
           <FormNegocio nome={negocio.nome} />
           {email && <p className="text-xs text-zinc-500">Conta: {email}</p>}
+        </Card>
+        <Card className="grid grid-cols-2 gap-2 text-sm">
+          <Link href="/planos" className="rounded-lg border border-zinc-300 px-3 py-2.5 text-center font-medium hover:bg-zinc-50">Meu plano</Link>
+          <Link href="/ajuda" className="rounded-lg border border-zinc-300 px-3 py-2.5 text-center font-medium hover:bg-zinc-50">Ajuda e suporte</Link>
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Baixar meus dados</h2>
+          <p className="text-sm text-zinc-600">Planilhas que abrem no Excel ou no Google Planilhas. Bom para o contador e para guardar uma cópia.</p>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            {[["pedidos", "Pedidos"], ["produtos", "Produtos"], ["insumos", "Insumos"], ["despesas", "Despesas"]].map(([t, r]) => (
+              <a key={t} href={`/exportar/${t}`} download className="rounded-lg border border-zinc-300 px-3 py-2 text-center font-medium hover:bg-zinc-50">⬇ {r}</a>
+            ))}
+          </div>
         </Card>
         <Card className="space-y-3">
           <h2 className="font-semibold">Instalar no celular</h2>

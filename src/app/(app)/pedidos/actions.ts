@@ -5,7 +5,7 @@ import { z } from "zod";
 import { reaisParaCentavos } from "@/lib/calculos";
 import { obterNegocio } from "@/lib/negocio";
 
-export type ResultadoPedido = { erro?: string; ok?: boolean };
+export type ResultadoPedido = { erro?: string; ok?: boolean; id?: string };
 
 const esquema = z.object({
   canalId: z.uuid("Escolha o canal de venda."),
@@ -49,7 +49,7 @@ export async function registrarPedido(dados: DadosPedido): Promise<ResultadoPedi
   }
 
   const { supabase, negocio } = await obterNegocio();
-  const { error } = await supabase.rpc("registrar_pedido", {
+  const { data: id, error } = await supabase.rpc("registrar_pedido", {
     p_negocio_id: negocio.id,
     p_canal_id: v.data.canalId,
     p_data_local: v.data.dataLocal ?? "",
@@ -60,7 +60,7 @@ export async function registrarPedido(dados: DadosPedido): Promise<ResultadoPedi
   });
   if (error) return { erro: "Não foi possível registrar o pedido. Tente de novo." };
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, id: id ?? undefined };
 }
 
 export async function excluirPedido(form: FormData) {
@@ -69,4 +69,15 @@ export async function excluirPedido(form: FormData) {
   const { supabase, negocio } = await obterNegocio();
   await supabase.from("pedidos").delete().eq("id", id.data).eq("negocio_id", negocio.id);
   revalidatePath("/", "layout");
+}
+
+/** Botão "Desfazer" logo depois de registrar. */
+export async function desfazerPedido(id: string): Promise<{ erro?: string }> {
+  const v = z.uuid().safeParse(id);
+  if (!v.success) return { erro: "Pedido inválido." };
+  const { supabase, negocio } = await obterNegocio();
+  const { error } = await supabase.from("pedidos").delete().eq("id", v.data).eq("negocio_id", negocio.id);
+  if (error) return { erro: "Não foi possível desfazer." };
+  revalidatePath("/", "layout");
+  return {};
 }

@@ -124,7 +124,7 @@ export default function PaginaDespesas({ searchParams }: PageProps<"/despesas">)
           "Escolha a categoria para ver no painel onde vai o seu dinheiro.",
           "Se uma fixa acabou ou mudou de valor, toque em Parar e crie a nova.",
         ]} dica="Não lance aqui a compra de insumos: use Meus insumos → Compras." />
-    <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-2">
         <Card>
           <Suspense fallback={<Carregando />}>

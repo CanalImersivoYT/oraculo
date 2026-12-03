@@ -1,8 +1,10 @@
+import { ListaComBusca } from "@/components/lista-com-busca";
 import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Card } from "@/components/ui/card";
+import { removerDaLista } from "@/app/(app)/insumos/actions";
 import { BotaoRemover } from "@/components/botao-remover";
 import { custoPor100, custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from "@/lib/formato";
@@ -39,16 +41,15 @@ async function ListaIngredientes() {
 
   return (
     <Card semEspaco>
-      <ul className="divide-y divide-zinc-100">
-        {ingredientes.map((i) => {
+      <ListaComBusca rotulo="insumo" className="divide-y divide-zinc-100" itens={ingredientes.map((i) => {
           const unidade = i.unidade_base as UnidadeBase;
           const qtd = Number(i.quantidade_compra);
           const compra = paraUnidadeExibicao(qtd, unidade);
           const ref = custoReferencia(i.preco_compra_centavos, qtd, unidade);
           const cem = custoPor100(i.preco_compra_centavos, qtd, unidade);
           const v = variacao(i.compra_itens);
-          return (
-            <li key={i.id} className="flex items-center gap-1 pr-3 hover:bg-zinc-50">
+          return { chave: i.id, texto: i.nome, conteudo: (
+            <li className="flex items-center gap-1 pr-3 hover:bg-zinc-50">
               <Link href={`/insumos/${i.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-5">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{i.nome}</p>
@@ -68,11 +69,10 @@ async function ListaIngredientes() {
                   )}
                 </p>
               </Link>
-              <BotaoRemover id={i.id} nome={i.nome} />
+              <BotaoRemover id={i.id} nome={i.nome} acao={removerDaLista} />
             </li>
-          );
-        })}
-      </ul>
+          ) };
+        })} />
     </Card>
   );
 }
@@ -90,7 +90,7 @@ export default function PaginaIngredientes() {
           "Comprou de novo? Vá em Compras e registre: o preço novo substitui o antigo e fica no histórico.",
           "Toque num insumo para ver o histórico de preços ou corrigir o cadastro. O × do lado remove.",
         ]} />
-    <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
       <div className="space-y-3 md:order-2">
         <Link href="/insumos/compras" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm hover:border-emerald-400">
           <span><span className="font-semibold text-emerald-800">Comprou de novo?</span> <span className="text-zinc-700">Registre a compra e os preços se atualizam sozinhos.</span></span>

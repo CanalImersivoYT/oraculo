@@ -124,3 +124,18 @@ describe("precoParaLucro", () => {
     expect(precoParaLucro(500, 200, { nome: "Balcão", taxaPercentual: 0, taxaFixaCentavos: 100 })).toBe(800);
   });
 });
+
+import { compararCustos } from "../src/lib/custos";
+describe("compararCustos", () => {
+  it("avisa só os produtos que ficaram mais caros e sugere preço para manter o lucro", () => {
+    const antes = new Map([
+      ["a", { id: "a", nome: "X-Burger", custo: 800, preco: 2500 }],
+      ["b", { id: "b", nome: "Suco", custo: 300, preco: 1000 }],
+    ]);
+    const depois = new Map([
+      ["a", { id: "a", nome: "X-Burger", custo: 950, preco: 2500 }],
+      ["b", { id: "b", nome: "Suco", custo: 300, preco: 1000 }],
+    ]);
+    expect(compararCustos(antes, depois)).toEqual([{ nome: "X-Burger", custoAntes: 800, custoAgora: 950, preco: 2500, precoSugerido: 2650 }]);
+  });
+});

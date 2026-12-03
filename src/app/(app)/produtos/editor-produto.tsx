@@ -90,7 +90,7 @@ export function EditorProduto({ ingredientes: insumosIniciais, canais, inicial }
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:items-start">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
       <Card className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="nome">Nome do produto</Label>

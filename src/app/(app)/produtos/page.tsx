@@ -1,3 +1,4 @@
+import { ListaComBusca } from "@/components/lista-com-busca";
 import { Instrucao } from "@/components/instrucao";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -27,8 +28,11 @@ async function ListaProdutos() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {produtos.map((p) => {
+    <ListaComBusca
+      rotulo="produto"
+      classeBusca="mb-3"
+      className="grid gap-3 sm:grid-cols-2"
+      itens={produtos.map((p) => {
         const custo = custoComFallback(
           p.ficha_itens.map((i) => ({
             quantidade: Number(i.quantidade),
@@ -37,8 +41,8 @@ async function ListaProdutos() {
           })),
           p.custo_manual_centavos,
         );
-        return (
-          <li key={p.id}>
+        return { chave: p.id, texto: `${p.nome} ${p.categoria ?? ""}`, conteudo: (
+          <li>
             <Link href={`/produtos/${p.id}`} className="block rounded-xl border border-zinc-200 bg-cartao p-4 shadow-sm hover:border-emerald-300">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -67,9 +71,9 @@ async function ListaProdutos() {
               )}
             </Link>
           </li>
-        );
+        ) };
       })}
-    </ul>
+    />
   );
 }
 

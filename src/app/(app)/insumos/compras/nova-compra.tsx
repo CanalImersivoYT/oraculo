@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/calculos";
 import { formatarMoeda, formatarMoedaPrecisa } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import type { AlertaCusto } from "@/lib/custos";
 import { registrarCompra } from "./actions";
 
 export type IngredienteCompra = { id: string; nome: string; unidadeBase: UnidadeBase; quantidadeCompra: number; precoCompraCentavos: number };
@@ -38,6 +40,7 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
   const [busca, setBusca] = useState("");
   const [mensagem, setMensagem] = useState<{ tipo: "erro" | "ok"; texto: string }>();
   const [salvando, iniciar] = useTransition();
+  const [alertas, setAlertas] = useState<AlertaCusto[]>([]);
 
   const naLista = new Set(linhas.map((l) => l.ingredienteId));
   const opcoes = ingredientes.filter((i) => !naLista.has(i.id) && i.nome.toLowerCase().includes(busca.trim().toLowerCase()));
@@ -46,11 +49,13 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
 
   function salvar() {
     setMensagem(undefined);
+    setAlertas([]);
     iniciar(async () => {
       const r = await registrarCompra({ data, fornecedor, itens: linhas.map((l) => ({ ingredienteId: l.ingredienteId, quantidade: l.quantidade, unidade: l.unidade, preco: l.preco })) });
       if (r.erro) return setMensagem({ tipo: "erro", texto: r.erro });
       setLinhas([]);
       setFornecedor("");
+      setAlertas(r.alertas ?? []);
       setMensagem({ tipo: "ok", texto: `Compra de ${formatarMoeda(total)} registrada. Os preços dos insumos foram atualizados.` });
     });
   }
@@ -155,6 +160,20 @@ export function NovaCompra({ ingredientes, hoje }: { ingredientes: IngredienteCo
         <p role={mensagem.tipo === "erro" ? "alert" : "status"} className={cn("rounded-lg px-3 py-2 text-sm", mensagem.tipo === "erro" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800")}>
           {mensagem.texto}
         </p>
+      )}
+      {alertas.length > 0 && (
+        <div role="alert" className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+          <p className="font-semibold text-amber-900">⚠ {alertas.length === 1 ? "1 produto ficou" : `${alertas.length} produtos ficaram`} mais caro de fazer</p>
+          <ul className="space-y-1.5">
+            {alertas.map((a) => (
+              <li key={a.nome} className="text-zinc-800">
+                <strong>{a.nome}</strong>: custo {formatarMoeda(a.custoAntes)} → {formatarMoeda(a.custoAgora)} (▲ {formatarMoeda(a.custoAgora - a.custoAntes)}).
+                {a.preco > 0 && <> Para manter o mesmo lucro, venda a <strong>{formatarMoeda(a.precoSugerido)}</strong> (hoje {formatarMoeda(a.preco)}).</>}
+              </li>
+            ))}
+          </ul>
+          <Link href="/produtos" className="inline-block font-medium text-amber-900 underline">Revisar preços em Produtos</Link>
+        </div>
       )}
       <Button type="button" onClick={salvar} disabled={salvando || linhas.length === 0} className="w-full">
         {salvando ? "Registrando..." : "Registrar compra"}

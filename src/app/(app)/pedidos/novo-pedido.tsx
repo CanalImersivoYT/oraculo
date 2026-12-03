@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,14 +9,19 @@ import { Label } from "@/components/ui/label";
 import { reaisParaCentavos } from "@/lib/calculos";
 import { centavosParaCampo, formatarMoeda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
-import { registrarPedido } from "./actions";
+import { desfazerPedido, registrarPedido } from "./actions";
 
-export type ProdutoVenda = { id: string; nome: string; precoCentavos: number; custoCentavos: number };
+export type ProdutoVenda = { id: string; nome: string; precoCentavos: number; custoCentavos: number; vendidos30: number };
 export type CanalVenda = { id: string; nome: string; taxaPercentual: number; taxaFixaCentavos: number };
 type ItemCarrinho = { produtoId: string; quantidade: number; preco: string };
+type UltimoPedido = { canalId: string; itens: { produtoId: string; quantidade: number; precoCentavos: number }[] } | null;
+const CHAVE_CANAL = "oraculo-ultimo-canal";
 
-export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; canais: CanalVenda[] }) {
-  const [canalId, setCanalId] = useState(canais[0]?.id ?? "");
+export function NovoPedido({ produtos, canais, ultimoPedido }: { produtos: ProdutoVenda[]; canais: CanalVenda[]; ultimoPedido: UltimoPedido }) {
+  const [canalId, setCanalIdBruto] = useState(canais[0]?.id ?? "");
+  const [busca, setBusca] = useState("");
+  const [registrado, setRegistrado] = useState<string | null>(null); // id do último pedido, para o "Desfazer"
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
   const [desconto, setDesconto] = useState("");
   const [entrega, setEntrega] = useState("");
@@ -26,7 +31,37 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
   const [mensagem, setMensagem] = useState<{ tipo: "erro" | "ok"; texto: string }>();
   const [salvando, iniciar] = useTransition();
 
+  // Lembra o canal usado por último neste aparelho.
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const salvo = localStorage.getItem(CHAVE_CANAL);
+        if (salvo && canais.some((c) => c.id === salvo)) setCanalIdBruto(salvo);
+      } catch {}
+    });
+  }, [canais]);
+  const setCanalId = (id: string) => {
+    setCanalIdBruto(id);
+    try {
+      localStorage.setItem(CHAVE_CANAL, id);
+    } catch {}
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const porId = new Map(produtos.map((p) => [p.id, p]));
+  // Mais vendidos primeiro; busca quando a lista é grande.
+  const ordenados = [...produtos].sort((a, b) => b.vendidos30 - a.vendidos30 || a.nome.localeCompare(b.nome));
+  const termo = busca.trim().toLowerCase();
+  const visiveis = termo ? ordenados.filter((p) => p.nome.toLowerCase().includes(termo)) : ordenados;
+  const naSacola = new Map(carrinho.map((i) => [i.produtoId, i.quantidade]));
+  const repetiveis = ultimoPedido?.itens.filter((i) => porId.has(i.produtoId)) ?? [];
+
+  function repetirUltimo() {
+    if (!ultimoPedido) return;
+    if (canais.some((c) => c.id === ultimoPedido.canalId)) setCanalId(ultimoPedido.canalId);
+    setCarrinho(repetiveis.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, preco: centavosParaCampo(i.precoCentavos) })));
+    setMensagem(undefined);
+  }
   const canal = canais.find((c) => c.id === canalId);
 
   function adicionar(p: ProdutoVenda) {
@@ -62,6 +97,9 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
         itens: carrinho.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, preco: i.preco })),
       });
       if (r.erro) return setMensagem({ tipo: "erro", texto: r.erro });
+      setRegistrado(r.id ?? null);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setRegistrado(null), 10000);
       setCarrinho([]);
       setDesconto("");
       setEntrega("");
@@ -101,20 +139,41 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
         </div>
       </fieldset>
 
-      <div>
-        <p className="mb-2 text-sm font-medium text-zinc-800">Toque para adicionar</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {produtos.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => adicionar(p)}
-              className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-left hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
-            >
-              <span className="block truncate text-sm font-medium">{p.nome}</span>
-              <span className="text-xs text-zinc-500">{formatarMoeda(p.precoCentavos)}</span>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium text-zinc-800">Toque para adicionar</p>
+          {carrinho.length === 0 && repetiveis.length > 0 && (
+            <button type="button" onClick={repetirUltimo} className="rounded-md px-2 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+              ↻ Repetir último pedido
             </button>
-          ))}
+          )}
+        </div>
+        {produtos.length > 8 && (
+          <Input aria-label="Buscar produto" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar produto..." className="h-10" />
+        )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {visiveis.map((p, idx) => {
+            const qtd = naSacola.get(p.id);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => adicionar(p)}
+                className={cn(
+                  "relative min-h-16 rounded-xl border p-3 text-left transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-emerald-600",
+                  qtd ? "border-emerald-500 bg-emerald-50" : "border-zinc-200 bg-zinc-50 hover:border-emerald-400 hover:bg-emerald-50",
+                )}
+              >
+                {qtd && <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{qtd}</span>}
+                <span className="block truncate font-medium">{p.nome}</span>
+                <span className="flex items-center justify-between text-xs text-zinc-500">
+                  {formatarMoeda(p.precoCentavos)}
+                  {!termo && idx < 3 && p.vendidos30 > 0 && <span className="text-amber-700">★ top</span>}
+                </span>
+              </button>
+            );
+          })}
+          {visiveis.length === 0 && <p className="col-span-full text-sm text-zinc-500">Nenhum produto com esse nome.</p>}
         </div>
       </div>
 
@@ -197,6 +256,22 @@ export function NovoPedido({ produtos, canais }: { produtos: ProdutoVenda[]; can
           className={cn("rounded-lg px-3 py-2 text-sm", mensagem.tipo === "erro" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800")}
         >
           {mensagem.texto}
+          {mensagem.tipo === "ok" && registrado && (
+            <button
+              type="button"
+              className="ml-2 font-semibold underline"
+              onClick={() => {
+                const id = registrado;
+                setRegistrado(null);
+                iniciar(async () => {
+                  const r = await desfazerPedido(id);
+                  setMensagem(r.erro ? { tipo: "erro", texto: r.erro } : { tipo: "ok", texto: "Pedido desfeito." });
+                });
+              }}
+            >
+              Desfazer
+            </button>
+          )}
         </p>
       )}
       <Button type="button" onClick={registrar} disabled={salvando || carrinho.length === 0 || !canalId} className="w-full">

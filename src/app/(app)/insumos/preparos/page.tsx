@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/carregando";
 import { Instrucao } from "@/components/instrucao";
+import { removerDaLista } from "@/app/(app)/insumos/actions";
 import { BotaoRemover } from "@/components/botao-remover";
 import { Card } from "@/components/ui/card";
 import { custoPor100, custoReferencia, paraUnidadeExibicao, type UnidadeBase } from "@/lib/calculos";
@@ -47,7 +48,7 @@ async function Lista() {
                   {cem.unidade !== "un" && <span className="block text-xs font-normal text-zinc-500">a cada {cem.unidade}<span className="hidden sm:inline"> · {formatarMoedaPrecisa(ref.centavos)}/{ref.unidade}</span></span>}
                 </p>
               </Link>
-              <BotaoRemover id={p.id} nome={p.nome} />
+              <BotaoRemover id={p.id} nome={p.nome} acao={removerDaLista} />
             </li>
           );
         })}
@@ -73,7 +74,7 @@ export default function PaginaPreparos() {
           "O Oráculo calcula o custo por kg, litro ou unidade. Nos produtos, a receita aparece na lista de insumos com \"(receita)\".",
           "Quando o preço de um insumo muda numa compra, o custo da receita e dos produtos se atualiza sozinho.",
         ]} />
-      <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
         <div className="md:order-2">
           <Suspense fallback={<Carregando />}><Lista /></Suspense>
         </div>
